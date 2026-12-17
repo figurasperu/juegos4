@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#E65142" />
+  <title>El Mercado de las Sílabas</title>
+
+  <!-- Fuente redondeada y amigable para lectura temprana e interfaz infantil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para utilidades responsivas y estructura limpia -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js para síntesis de sonido cálido (sin URLs externas de audio) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
+
+  <style>
+    /* =====================================================================
+       CONFIGURACIÓN GLOBAL Y PROTECCIÓN ANTI-GESTOS PARA NIÑOS DE 4 AÑOS
+       ===================================================================== */
+    :root {
+      --awning-red: #E65142;
+      --awning-cream: #FFF8EB;
+      --wood-light: #D6955B;
+      --wood-mid: #B4713B;
+      --wood-dark: #7A4620;
+      --cocoa: #4A2810;
+      --gold: #FFB800;
+      --gold-deep: #D98A00;
+      --mint: #2EB872;
+      --mint-deep: #1E8A52;
+      --sky-top: #7AD0F5;
+      --sky-mid: #BDE8FA;
+      --sky-bottom: #FFF3CF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', ui-rounded, 'Hiragino Maru Gothic ProN', system-ui, -apple-system, sans-serif;
+      background-color: #2B1B12;
+      color: var(--cocoa);
+      /* Evita scroll accidental, zoom con pellizco, recarga por arrastre y selección de texto */
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Marco tipo teléfono centrado en pantallas grandes y 100% fluido en móvil */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sky-bottom) 100%);
+      transition: background 1.2s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Modo atardecer cuando quedan 2 minutos o menos */
+    #app-shell.sunset-mode {
+      background: linear-gradient(180deg, #5C4B8A 0%, #D97E6A 48%, #FFD699 100%);
+    }
+
+    /* Canvas de confeti y notas musicales (no intercepta toques) */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* =====================================================================
+       TOLDO DEL MERCADO PERUANO Y DECORACIÓN
+       ===================================================================== */
+    .market-awning {
+      position: relative;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--awning-red) 0px,
+        var(--awning-red) 28px,
+        var(--awning-cream) 28px,
+        var(--awning-cream) 56px
+      );
+      box-shadow: 0 6px 14px rgba(74, 40, 16, 0.22);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .awning-scallops {
+      height: 16px;
+      width: 100%;
+      background-image:
+        radial-gradient(circle at 14px 0, var(--awning-red) 14px, transparent 14.5px),
+        radial-gradient(circle at 42px 0, var(--awning-cream) 14px, transparent 14.5px);
+      background-size: 56px 16px;
+      background-repeat: repeat-x;
+      filter: drop-shadow(0 4px 3px rgba(74, 40, 16, 0.18));
+    }
+
+    /* Nubes flotantes suaves */
+    @keyframes driftCloud {
+      0% { transform: translateX(-20px); }
+      50% { transform: translateX(20px); }
+      100% { transform: translateX(-20px); }
+    }
+    .cloud-a { animation: driftCloud 12s ease-in-out infinite; }
+    .cloud-b { animation: driftCloud 16s ease-in-out infinite reverse; }
+
+    /* Banderines festivos */
+    .bunting-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* =====================================================================
+       BOTONES TÁCTILES ESTILO JUGUETE (BUBBLE / 3D)
+       ===================================================================== */
+    .toy-btn {
+      position: relative;
+      border: 3px solid #FFFFFF;
+      border-radius: 9999px;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toy-btn:active, .toy-btn.is-pressed {
+      transform: translateY(5px) scale(0.96);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4FE093 0%, #24B86A 100%);
+      box-shadow: 0 7px 0 var(--mint-deep), 0 12px 24px rgba(30, 138, 82, 0.35);
+      color: #FFFFFF;
+    }
+    .btn-green:active, .btn-green.is-pressed {
+      box-shadow: 0 2px 0 var(--mint-deep), 0 4px 10px rgba(30, 138, 82, 0.3);
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #FFE066 0%, #FFB000 100%);
+      box-shadow: 0 7px 0 var(--gold-deep), 0 12px 20px rgba(217, 138, 0, 0.32);
+      color: var(--cocoa);
+    }
+    .btn-yellow:active, .btn-yellow.is-pressed {
+      box-shadow: 0 2px 0 var(--gold-deep), 0 4px 8px rgba(217, 138, 0, 0.25);
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #FF7B6B 0%, #E65142 100%);
+      box-shadow: 0 6px 0 #AA2E22, 0 10px 18px rgba(170, 46, 34, 0.32);
+      color: #FFFFFF;
+    }
+    .btn-red:active, .btn-red.is-pressed {
+      box-shadow: 0 2px 0 #AA2E22;
+    }
+
+    /* Cajón Peruano gigante interactivo */
+    .cajon-btn {
+      position: relative;
+      background: linear-gradient(180deg, #E8A666 0%, #C6783A 55%, #9F5624 100%);
+      border: 4px solid #FFF5E4;
+      border-radius: 26px;
+      box-shadow:
+        inset 0 6px 0 rgba(255, 240, 210, 0.45),
+        inset 0 -8px 0 rgba(74, 40, 16, 0.3),
+        0 9px 0 #6B3614,
+        0 16px 26px rgba(45, 22, 8, 0.42);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.09s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.09s ease;
+    }
+
+    .cajon-btn:active, .cajon-btn.drum-hit {
+      transform: translateY(7px) scale(1.03, 0.92);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 240, 210, 0.55),
+        inset 0 -4px 0 rgba(74, 40, 16, 0.35),
+        0 2px 0 #6B3614,
+        0 6px 12px rgba(45, 22, 8, 0.35);
+    }
+
+    /* Brillo pulsante suave cuando espera toque */
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: inset 0 6px 0 rgba(255,240,210,0.45), inset 0 -8px 0 rgba(74,40,16,0.3), 0 9px 0 #6B3614, 0 0 0 0 rgba(255, 214, 70, 0.75); }
+      50% { box-shadow: inset 0 6px 0 rgba(255,240,210,0.45), inset 0 -8px 0 rgba(74,40,16,0.3), 0 9px 0 #6B3614, 0 0 0 12px rgba(255, 214, 70, 0); }
+    }
+    .cajon-ready {
+      animation: gentlePulse 1.6s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       MOSTRADOR DE MADERA Y ESCENARIO
+       ===================================================================== */
+    .wooden-counter {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(74, 40, 16, 0.05) 0px,
+          rgba(74, 40, 16, 0.05) 3px,
+          transparent 3px,
+          transparent 18px
+        ),
+        linear-gradient(180deg, #E2A164 0%, #C77C40 42%, #9A5524 100%);
+      border-top: 6px solid #F6CFA0;
+      box-shadow: 0 -8px 20px rgba(74, 40, 16, 0.18);
+    }
+
+    /* =====================================================================
+       ANIMACIONES DE PERSONAJES, FRUTAS, SÍLABAS Y GUÍA VISUAL
+       ===================================================================== */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .float-slow { animation: floatSlow 2.8s ease-in-out infinite; }
+
+    @keyframes fruitEnter {
+      0% { transform: scale(0.35) translateY(30px) rotate(-8deg); opacity: 0; }
+      65% { transform: scale(1.1) translateY(-6px) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    .fruit-enter { animation: fruitEnter 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes fruitBeat {
+      0% { transform: scale(1, 1) translateY(0); }
+      35% { transform: scale(1.16, 0.88) translateY(-14px); }
+      70% { transform: scale(0.95, 1.07) translateY(-3px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .fruit-beat { animation: fruitBeat 0.34s cubic-bezier(0.28, 1.4, 0.5, 1); }
+
+    @keyframes fruitSpinJoy {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.2) rotate(-10deg) translateY(-12px); }
+      60% { transform: scale(1.2) rotate(10deg) translateY(-12px); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .fruit-joy { animation: fruitSpinJoy 0.6s ease; }
+
+    @keyframes llamaHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      40% { transform: translateY(-10px) rotate(-3deg); }
+      75% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .llama-hop { animation: llamaHop 0.48s ease; }
+
+    @keyframes llamaIdle {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      50% { transform: scaleY(1.03) translateY(-2px); }
+    }
+    .llama-idle { animation: llamaIdle 3.2s ease-in-out infinite; transform-origin: bottom center; }
+
+    @keyframes syllablePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.26) translateY(-6px); }
+      100% { transform: scale(1.08); }
+    }
+
+    /* Círculos de sílabas */
+    .beat-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      border: 4px solid #FFF8E7;
+      background: rgba(74, 40, 16, 0.28);
+      box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    @media (min-width: 390px) {
+      .beat-circle {
+        width: 54px;
+        height: 54px;
+      }
+    }
+
+    .beat-circle.filled {
+      background: linear-gradient(180deg, #FFE45C 0%, #FFA700 100%);
+      border-color: #FFFFFF;
+      box-shadow: 0 5px 0 #C47500, 0 0 16px rgba(255, 224, 92, 0.9);
+      animation: syllablePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .beat-circle.demo-lit {
+      background: linear-gradient(180deg, #74F0AE 0%, #24B86A 100%);
+      border-color: #FFFFFF;
+      box-shadow: 0 5px 0 #177D47, 0 0 16px rgba(79, 224, 147, 0.9);
+      animation: syllablePop 0.32s ease forwards;
+    }
+
+    /* Etiqueta de sílaba individual */
+    .syl-pill {
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: #FFF9EB;
+      color: var(--cocoa);
+      border: 3px solid #EBD4AE;
+      box-shadow: 0 3px 0 #C9A978;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .syl-pill.lit {
+      background: linear-gradient(180deg, #FFE066 0%, #FFB000 100%);
+      border-color: #FFFFFF;
+      color: #4A2810;
+      box-shadow: 0 4px 0 #C47500, 0 0 12px rgba(255, 200, 0, 0.7);
+      transform: scale(1.14) translateY(-4px);
+    }
+
+    .syl-pill.demo-lit {
+      background: linear-gradient(180deg, #7CF2B2 0%, #24B86A 100%);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #177D47;
+      transform: scale(1.14) translateY(-4px);
+    }
+
+    /* Mano guía animada cuando el niño tarda en tocar */
+    @keyframes handTap {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-50%, 12px) scale(0.92); }
+    }
+    .guide-hand {
+      animation: handTap 0.95s ease-in-out infinite;
+    }
+
+    /* Onda expansiva en el cajón */
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+    }
+    .drum-ripple {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 110px;
+      height: 110px;
+      border-radius: 9999px;
+      border: 6px solid #FFF2A6;
+      pointer-events: none;
+      animation: rippleOut 0.45s ease-out forwards;
+    }
+
+    /* Estrellas parpadeando en pantalla de dormir */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .star-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+    /* Zzz flotando al dormir */
+    @keyframes floatZ {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translate(18px, -36px) scale(1.15); opacity: 0; }
+    }
+    .zzz-1 { animation: floatZ 2.6s ease-out infinite; }
+    .zzz-2 { animation: floatZ 2.6s ease-out 0.85s infinite; }
+    .zzz-3 { animation: floatZ 2.6s ease-out 1.7s infinite; }
+
+    /* Fruta volando hacia la canasta */
+    #flying-fruit {
+      position: fixed;
+      z-index: 55;
+      pointer-events: none;
+      transition: transform 0.65s cubic-bezier(0.35, -0.3, 0.45, 1), opacity 0.65s ease;
+      transform-origin: center center;
+    }
+
+    /* Ajuste para safe area en iPhones con barra inferior */
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(6px, env(safe-area-inset-top));
+    }
+    .safe-x {
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONTENEDOR PRINCIPAL DEL JUEGO -->
+  <div id="app-shell">
+    <!-- Canvas para confeti y chispas musicales -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- =================================================================
+         1. TOLDO DEL MERCADO Y BARRA SUPERIOR (HUD)
+         ================================================================= -->
+    <header class="market-awning safe-top">
+      <div class="safe-x flex items-center justify-between gap-2 pb-1.5 pt-1 relative z-10">
+        <!-- Contador de canasta actual (5 espacios visuales) -->
+        <div class="flex items-center gap-1.5 bg-[#FFF8EB]/95 border-2 border-[#E6B87A] rounded-full px-2.5 py-1 shadow-md">
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M8 16 C8 8, 28 8, 28 16" fill="none" stroke="#9A5524" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M5 17 H31 L27 30 C26.6 31.3 25.5 32 24 32 H12 C10.5 32 9.4 31.3 9 30 Z" fill="#D99652" stroke="#7A4620" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M8 22 H28 M10 27 H26 M14 17 V32 M22 17 V32" stroke="#9A5524" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+          <div id="hud-basket-dots" class="flex items-center gap-1" aria-label="Frutas en la canasta"></div>
+        </div>
+
+        <!-- Indicador de tiempo restante + Botón parental (candado) -->
+        <div class="flex items-center gap-1.5">
+          <div id="hud-timer-pill" class="flex items-center gap-1 bg-[#FFF8EB]/95 border-2 border-[#E6B87A] rounded-full px-2.5 py-1 shadow-md text-[#4A2810] font-bold text-sm tabular-nums">
+            <span id="hud-timer-icon" class="text-base leading-none" aria-hidden="true">☀️</span>
+            <span id="hud-timer-text">15:00</span>
+          </div>
+
+          <!-- Botón parental protegido con puerta matemática -->
+          <button
+            id="btn-parent-lock"
+            type="button"
+            aria-label="Panel de padres"
+            class="w-10 h-10 rounded-full bg-[#4A2810]/90 hover:bg-[#5E3518] border-2 border-[#FFE5B4] text-[#FFE5B4] flex items-center justify-center shadow-md active:scale-95 transition-transform"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="3" fill="currentColor" fill-opacity="0.22"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- Borde ondulado del toldo -->
+      <div class="awning-scallops"></div>
+    </header>
+
+    <!-- =================================================================
+         2. ESCENARIO DEL MERCADO (NUBES, BANDERINES, LLAMA Y FRUTA)
+         ================================================================= -->
+    <main class="relative flex-1 flex flex-col justify-between overflow-hidden min-h-0">
+
+      <!-- Fondo decorativo: Banderines y nubes -->
+      <div class="bunting-wrap">
+        <svg viewBox="0 0 520 56" class="w-full h-auto opacity-95" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <path d="M-10 4 Q130 34 260 12 Q390 36 530 6" fill="none" stroke="#6B3E1E" stroke-width="2.5"/>
+          <polygon points="28,12 58,18 39,40" fill="#FF5E5B"/>
+          <polygon points="74,19 104,22 86,45" fill="#FFB800"/>
+          <polygon points="122,23 152,23 136,46" fill="#2EB872"/>
+          <polygon points="170,21 200,18 187,42" fill="#9B5DE5"/>
+          <polygon points="218,16 248,13 236,37" fill="#FF8C42"/>
+          <polygon points="274,14 304,19 286,42" fill="#FF5E5B"/>
+          <polygon points="322,21 352,24 335,47" fill="#00BBF9"/>
+          <polygon points="370,24 400,22 385,46" fill="#FFB800"/>
+          <polygon points="418,20 448,16 435,40" fill="#2EB872"/>
+          <polygon points="466,13 496,9 484,33" fill="#FF5E5B"/>
+        </svg>
+      </div>
+
+      <!-- Nubes suaves -->
+      <svg class="cloud-a absolute top-11 left-3 w-20 h-12 opacity-80 pointer-events-none" viewBox="0 0 100 55" aria-hidden="true">
+        <path d="M22 45 H78 C88 45 94 37 92 28 C90 19 80 16 72 19 C67 8 52 5 42 13 C33 10 22 16 20 26 C11 27 8 45 22 45 Z" fill="#FFFFFF"/>
+      </svg>
+      <svg class="cloud-b absolute top-16 right-4 w-24 h-14 opacity-75 pointer-events-none" viewBox="0 0 100 55" aria-hidden="true">
+        <path d="M22 45 H78 C88 45 94 37 92 28 C90 19 80 16 72 19 C67 8 52 5 42 13 C33 10 22 16 20 26 C11 27 8 45 22 45 Z" fill="#FFFFFF"/>
+      </svg>
+
+      <!-- Escena central: Casera Llama + Plato con Fruta -->
+      <div class="relative flex-1 flex flex-col items-center justify-end px-3 pt-6 pb-1 min-h-0">
+
+        <!-- Globo visual de ánimo / bostezo (solo iconos, cero lectura obligatoria) -->
+        <div id="llama-mood-badge" class="hidden absolute top-11 left-6 bg-white/95 border-3 border-[#FFB800] rounded-full px-3 py-1 shadow-lg text-2xl z-20 float-slow" aria-hidden="true">
+          🎵
+        </div>
+
+        <!-- Fila de la Casera Llama y la Fruta protagonista -->
+        <div class="relative w-full flex items-end justify-center gap-1 sm:gap-3 z-10 max-h-full">
+
+          <!-- Mascota: Casera Llama (ilustración SVG propia) -->
+          <div id="llama-wrap" class="w-[104px] sm:w-[126px] shrink-0 llama-idle -mb-2 select-none" aria-label="Casero Llama">
+            <svg id="llama-svg" viewBox="0 0 140 165" class="w-full h-auto drop-shadow-md">
+              <!-- Orejitas -->
+              <path d="M40 48 Q26 14 42 8 Q54 14 55 44 Z" fill="#FFF4E0" stroke="#7A4620" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M41 40 Q34 22 43 18 Q48 22 49 38 Z" fill="#FFABA1"/>
+              <path d="M85 44 Q86 14 98 8 Q114 14 100 48 Z" fill="#FFF4E0" stroke="#7A4620" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M91 38 Q92 22 97 18 Q106 22 99 40 Z" fill="#FFABA1"/>
+
+              <!-- Cuello y cuerpo lanudo -->
+              <path d="M36 96 C26 112 24 142 30 164 H110 C116 142 114 112 104 96 C100 72 96 52 70 52 C44 52 40 72 36 96 Z" fill="#FFF7E8" stroke="#7A4620" stroke-width="3.5"/>
+
+              <!-- Mandil colorido andino -->
+              <path d="M39 118 Q70 128 101 118 L107 164 H33 Z" fill="#E65142" stroke="#7A4620" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M37 132 L49 124 L61 132 L73 124 L85 132 L97 124 L103 130" fill="none" stroke="#FFB800" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M35 144 H105" stroke="#2EB872" stroke-width="5"/>
+              <circle cx="52" cy="154" r="3" fill="#FFE066"/>
+              <circle cx="70" cy="154" r="3" fill="#FFE066"/>
+              <circle cx="88" cy="154" r="3" fill="#FFE066"/>
+
+              <!-- Chullo andino miniatura -->
+              <path d="M44 48 C48 26 92 26 96 48 Z" fill="#2EB872" stroke="#7A4620" stroke-width="3"/>
+              <path d="M48 41 Q70 35 92 41" fill="none" stroke="#FFB800" stroke-width="4"/>
+              <path d="M43 48 Q70 43 97 48" fill="none" stroke="#E65142" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="70" cy="24" r="7" fill="#FFB800" stroke="#7A4620" stroke-width="2.5"/>
+
+              <!-- Cabeza y lanita -->
+              <ellipse cx="70" cy="68" rx="31" ry="26" fill="#FFF7E8" stroke="#7A4620" stroke-width="3.5"/>
+              <path d="M51 50 Q58 40 66 47 Q73 39 81 46 Q89 43 91 52" fill="#FFF7E8" stroke="#7A4620" stroke-width="2.8" stroke-linecap="round"/>
+
+              <!-- Mejillas sonrojadas -->
+              <ellipse cx="48" cy="73" rx="6.5" ry="4" fill="#FFA4A4" opacity="0.75"/>
+              <ellipse cx="92" cy="73" rx="6.5" ry="4" fill="#FFA4A4" opacity="0.75"/>
+
+              <!-- Ojos despiertos -->
+              <g id="llama-eyes-open">
+                <circle cx="56" cy="66" r="4.5" fill="#3B2314"/>
+                <circle cx="57.6" cy="64.3" r="1.6" fill="#FFFFFF"/>
+                <circle cx="84" cy="66" r="4.5" fill="#3B2314"/>
+                <circle cx="85.6" cy="64.3" r="1.6" fill="#FFFFFF"/>
+              </g>
+              <!-- Ojos cerrados (parpadeo o sueño) -->
+              <g id="llama-eyes-closed" class="hidden">
+                <path d="M50 67 Q56 72 62 67" fill="none" stroke="#3B2314" stroke-width="3" stroke-linecap="round"/>
+                <path d="M78 67 Q84 72 90 67" fill="none" stroke="#3B2314" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <!-- Hocico tierno -->
+              <ellipse cx="70" cy="77" rx="12" ry="9" fill="#FFE7C7" stroke="#7A4620" stroke-width="2.2"/>
+              <path d="M66 74 Q70 78 74 74" fill="#7A4620"/>
+              <!-- Boca alegre -->
+              <path id="llama-mouth-smile" d="M64 81 Q70 86 76 81" fill="none" stroke="#7A4620" stroke-width="2.6" stroke-linecap="round"/>
+              <!-- Boca abierta (celebrando / bostezando) -->
+              <ellipse id="llama-mouth-open" class="hidden" cx="70" cy="82" rx="5.5" ry="4.5" fill="#C94A4A" stroke="#7A4620" stroke-width="2"/>
+
+              <!-- Patita saludando -->
+              <g id="llama-paw">
+                <path d="M98 118 Q116 112 121 98 Q125 90 116 88 Q108 87 104 98 L94 112" fill="#FFF7E8" stroke="#7A4620" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Fruta protagonista en tabla de madera (tocarla repite el sonido) -->
+          <button
+            id="fruit-stage-btn"
+            type="button"
+            aria-label="Tocar fruta para escuchar de nuevo"
+            class="relative flex flex-col items-center justify-end cursor-pointer focus:outline-none mb-1 shrink-0 active:scale-95 transition-transform"
+          >
+            <!-- Sombra y aura detrás de la fruta -->
+            <div class="relative w-[158px] h-[142px] sm:w-[186px] sm:h-[164px] flex items-center justify-center">
+              <div class="absolute inset-2 rounded-full bg-white/50 blur-xl"></div>
+              <div id="fruit-svg-slot" class="relative z-10 w-[136px] h-[136px] sm:w-[160px] sm:h-[160px] flex items-center justify-center drop-shadow-lg"></div>
+            </div>
+            <!-- Platito ovalado de madera -->
+            <div class="w-[152px] sm:w-[178px] h-5 -mt-5 rounded-[100%] bg-[#F3D19E] border-4 border-[#9A5524] shadow-md"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           3. MOSTRADOR: SÍLABAS, CÍRCULOS DE RITMO Y CAJÓN PERUANO
+           ================================================================= -->
+      <section class="wooden-counter safe-x safe-bottom relative z-20 flex flex-col items-center gap-2.5 sm:gap-3 pt-3 shrink-0">
+
+        <!-- Etiqueta con nombre separado en sílabas -->
+        <div id="syllable-word-row" class="flex items-center justify-center flex-wrap gap-1.5 min-h-[40px]" aria-live="polite"></div>
+
+        <!-- Fila de círculos rítmicos (guía visual) -->
+        <div id="beat-circles-row" class="flex items-center justify-center gap-3 min-h-[54px]"></div>
+
+        <!-- Zona principal de botones: Escuchar | Cajón Gigante | Canasta o Listo -->
+        <div class="w-full flex items-center justify-between gap-2.5 sm:gap-4 pt-0.5 pb-1">
+
+          <!-- Botón Oreja: Repetir sonido y ritmo -->
+          <button
+            id="btn-replay"
+            type="button"
+            aria-label="Escuchar otra vez"
+            class="toy-btn btn-yellow w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] shrink-0 flex-col gap-0.5"
+          >
+            <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20 V28 H18 L28 36 V12 L18 20 Z" fill="currentColor"/>
+              <path d="M33 18 C36 21 36 27 33 30"/>
+              <path d="M38 13 C44 19 44 29 38 35"/>
+            </svg>
+          </button>
+
+          <!-- BOTÓN HÉROE: CAJÓN PERUANO GIGANTE -->
+          <div class="relative flex-1 flex justify-center">
+            <!-- Mano guía animada cuando el niño no toca durante varios segundos -->
+            <div id="guide-hand" class="hidden guide-hand pointer-events-none absolute -top-11 left-1/2 z-30 drop-shadow-lg" aria-hidden="true">
+              <svg class="w-12 h-12" viewBox="0 0 48 48">
+                <path d="M22 6 C25 6 27 8 27 11 V22 C29 21 32 21 33 24 C35 23 38 24 38 27 C40 27 42 29 41 33 C40 39 35 44 26 44 C18 44 13 38 12 31 L9 24 C8 21 11 19 14 21 L17 24 V11 C17 8 19 6 22 6 Z" fill="#FFF2CE" stroke="#7A4620" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="22" cy="11" r="2.2" fill="#FFB800"/>
+              </svg>
+            </div>
+
+            <button
+              id="btn-cajon"
+              type="button"
+              aria-label="Tocar cajón por cada sílaba"
+              class="cajon-btn cajon-ready w-full max-w-[230px] h-[94px] sm:h-[104px] flex flex-col items-center justify-center overflow-hidden"
+            >
+              <!-- Vetas de madera decorativas -->
+              <div class="absolute inset-0 opacity-20 pointer-events-none" style="background: repeating-linear-gradient(90deg, transparent 0px, transparent 16px, #4A2810 16px, #4A2810 18px);"></div>
+              <!-- Contenedor de ondas expansivas -->
+              <div id="cajon-ripples" class="absolute inset-0 pointer-events-none"></div>
+
+              <!-- Boca circular clásica del cajón peruano + ícono de palmas -->
+              <div class="relative z-10 w-[62px] h-[62px] rounded-full bg-[#4A2810] border-4 border-[#F2C38E] shadow-inner flex items-center justify-center">
+                <svg class="w-9 h-9 text-[#FFE066]" viewBox="0 0 48 48" fill="none">
+                  <!-- Manos aplaudiendo / ritmo -->
+                  <path d="M16 32 L11 20 C10 18 13 16 15 18 L20 26" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M20 26 L18 13 C18 10 22 10 22 13 L25 26" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M25 26 L26 14 C26 11 30 12 30 15 L29 28" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M29 28 L34 20 C35 17 38 19 37 22 L32 34 C29 39 21 40 16 32 Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                  <!-- Rayos de aplauso -->
+                  <path d="M14 9 L11 5 M24 7 V2 M34 9 L37 5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="relative z-10 text-xs font-bold tracking-wider uppercase text-[#FFF8E7] drop-shadow mt-0.5">
+                ¡TOC, TOC!
+              </span>
+            </button>
+          </div>
+
+          <!-- Derecha: Canasta destino (Modo Guiado) O Botón Check Listo (Modo Reto) -->
+          <div class="w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] shrink-0 flex items-center justify-center relative">
+            <!-- Canasta animada (visible en Modo Guiado) -->
+            <div id="target-basket" class="w-full h-full flex flex-col items-center justify-center bg-[#FFF8EB]/35 border-3 border-[#F6CFA0] rounded-2xl shadow-inner transition-transform duration-200" aria-hidden="true">
+              <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow" viewBox="0 0 64 64">
+                <path d="M15 28 C15 10, 49 10, 49 28" fill="none" stroke="#8C4A1D" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M8 29 H56 L50 53 C49.2 55.6 47.2 57 44.5 57 H19.5 C16.8 57 14.8 55.6 14 53 Z" fill="#D99652" stroke="#6B3614" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M12 37 H52 M14 46 H50 M22 29 V57 M32 29 V57 M42 29 V57" stroke="#8C4A1D" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+                <rect x="7" y="26" width="50" height="6" rx="3" fill="#F2C38E" stroke="#6B3614" stroke-width="3"/>
+              </svg>
+            </div>
+
+            <!-- Botón Confirmar (visible en Modo Reto cuando ya tocó al menos 1 sílaba) -->
+            <button
+              id="btn-check-challenge"
+              type="button"
+              aria-label="Meter a la canasta"
+              class="hidden toy-btn btn-green w-full h-full"
+            >
+              <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 25 L20 35 L39 14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         PANTALLA DE INICIO (SPLASH — DESBLOQUEA AUDIO EN UN SOLO TOQUE)
+         ================================================================= -->
+    <div id="overlay-splash" class="absolute inset-0 z-40 flex flex-col items-center justify-between p-6 text-center" style="background: linear-gradient(180deg, #6BCBF4 0%, #BBE8FA 46%, #FFF2CC 100%);">
+      <div class="w-full flex justify-end safe-top">
+        <button id="btn-splash-lock" type="button" aria-label="Panel de padres" class="w-11 h-11 rounded-full bg-[#4A2810]/85 border-2 border-[#FFE5B4] text-[#FFE5B4] flex items-center justify-center shadow-lg active:scale-95 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="3" fill="currentColor" fill-opacity="0.22"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-3 my-auto">
+        <!-- Toldo mini -->
+        <div class="bg-[#E65142] text-white text-xs sm:text-sm font-bold tracking-wide px-4 py-1 rounded-full border-2 border-white shadow">
+          PARA NIÑOS DE 4 AÑOS
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl font-bold text-[#4A2810] leading-tight drop-shadow-[0_3px_0_rgba(255,255,255,0.9)]">
+          El Mercado<br/><span class="text-[#E65142]">de las Sílabas</span>
+        </h1>
+
+        <!-- Llama sonriendo con frutas alrededor -->
+        <div class="relative w-52 h-44 flex items-center justify-center my-1">
+          <div id="splash-fruit-left" class="absolute left-0 bottom-6 w-16 h-16 -rotate-12 float-slow drop-shadow-md"></div>
+          <div id="splash-fruit-right" class="absolute right-0 bottom-8 w-16 h-16 rotate-12 float-slow drop-shadow-md" style="animation-delay: 0.9s;"></div>
+          <div id="splash-llama-slot" class="w-36 h-40 relative z-10 llama-idle"></div>
+        </div>
+
+        <button id="btn-start" type="button" class="toy-btn btn-green px-12 py-4 text-3xl font-bold tracking-wide mt-2">
+          <svg class="w-8 h-8 mr-2 fill-current" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg>
+          ¡JUGAR!
+        </button>
+      </div>
+
+      <p class="text-xs font-semibold text-[#6B3E1E]/80 safe-bottom">
+        Sin anuncios · Toca ¡JUGAR! para activar el sonido
+      </p>
+    </div>
+
+    <!-- =================================================================
+         PANTALLA DE CELEBRACIÓN: ¡CANASTA LLENA! (CADA 5 FRUTAS)
+         ================================================================= -->
+    <div id="overlay-party" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center p-6 text-center bg-[#2E1A0E]/65 backdrop-blur-sm">
+      <div class="w-full max-w-sm bg-[#FFF8EB] border-4 border-[#FFB800] rounded-3xl p-6 shadow-2xl flex flex-col items-center gap-4">
+        <div class="text-4xl leading-none">🎉🧺🎉</div>
+        <h2 class="text-3xl font-bold text-[#E65142]">¡Canasta llena!</h2>
+        <div id="party-fruits-grid" class="flex items-center justify-center flex-wrap gap-2 py-2"></div>
+        <button id="btn-next-basket" type="button" class="toy-btn btn-green px-9 py-3.5 text-2xl font-bold w-full">
+          ¡OTRA CANASTA!
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         PANTALLA DE DESPEDIDA AMIGABLE (TIEMPO TERMINADO)
+         ================================================================= -->
+    <div id="overlay-sleep" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-between p-6 text-center text-[#FFF8EB]" style="background: linear-gradient(180deg, #161C3B 0%, #27305D 55%, #3F3B6E 100%);">
+      <!-- Estrellas parpadeando -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle class="star-twinkle" cx="55" cy="80" r="3" fill="#FFF3B0"/>
+        <circle class="star-twinkle" cx="145" cy="52" r="2.2" fill="#FFFFFF" style="animation-delay:0.5s"/>
+        <circle class="star-twinkle" cx="290" cy="70" r="3.5" fill="#FFE066" style="animation-delay:1.1s"/>
+        <circle class="star-twinkle" cx="350" cy="130" r="2.5" fill="#FFFFFF" style="animation-delay:0.3s"/>
+        <circle class="star-twinkle" cx="72" cy="175" r="2" fill="#FFE066" style="animation-delay:1.6s"/>
+        <circle class="star-twinkle" cx="215" cy="115" r="2.4" fill="#FFF3B0" style="animation-delay:0.8s"/>
+        <circle class="star-twinkle" cx="325" cy="240" r="2" fill="#FFFFFF" style="animation-delay:1.9s"/>
+        <circle class="star-twinkle" cx="48" cy="295" r="2.8" fill="#FFF3B0" style="animation-delay:1.2s"/>
+        <!-- Luna creciente -->
+        <path d="M312 58 A36 36 0 1 0 348 118 A28 28 0 1 1 312 58 Z" fill="#FFE680"/>
+      </svg>
+
+      <div class="safe-top h-4"></div>
+
+      <div class="relative z-10 flex flex-col items-center gap-4 my-auto">
+        <!-- Llama durmiendo con mantita andina -->
+        <div class="relative w-52 h-44 flex items-center justify-center">
+          <span class="zzz-1 absolute top-2 right-8 text-2xl font-bold text-[#FFE680]">Z</span>
+          <span class="zzz-2 absolute top-0 right-4 text-3xl font-bold text-[#FFF8EB]">z</span>
+          <span class="zzz-3 absolute top-4 right-1 text-xl font-bold text-[#A5D8FF]">z</span>
+          <svg viewBox="0 0 180 150" class="w-48 h-40">
+            <!-- Almohada suave -->
+            <ellipse cx="90" cy="114" rx="74" ry="20" fill="#4E5891" stroke="#2D335B" stroke-width="3"/>
+            <!-- Cuerpo bajo mantita -->
+            <path d="M34 114 C38 72 138 70 144 114 Z" fill="#E65142" stroke="#7A2820" stroke-width="3.5"/>
+            <path d="M44 98 L62 86 L80 98 L98 86 L116 98 L134 90" fill="none" stroke="#FFB800" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M38 109 H141" stroke="#2EB872" stroke-width="5"/>
+            <!-- Cabeza dormida -->
+            <ellipse cx="66" cy="78" rx="28" ry="22" fill="#FFF7E8" stroke="#4A2810" stroke-width="3"/>
+            <!-- Orejita caída -->
+            <path d="M48 62 Q30 42 42 36 Q52 40 54 60" fill="#FFF4E0" stroke="#4A2810" stroke-width="3"/>
+            <!-- Chullo dormilón -->
+            <path d="M46 66 C48 44 82 44 86 64 Z" fill="#2EB872" stroke="#4A2810" stroke-width="2.5"/>
+            <circle cx="67" cy="43" r="5" fill="#FFB800" stroke="#4A2810" stroke-width="2"/>
+            <!-- Ojos cerrados felices -->
+            <path d="M52 78 Q57 83 62 78" fill="none" stroke="#4A2810" stroke-width="3" stroke-linecap="round"/>
+            <path d="M70 78 Q75 83 80 78" fill="none" stroke="#4A2810" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="48" cy="84" rx="5" ry="3" fill="#FFA4A4" opacity="0.7"/>
+            <path d="M62 88 Q66 91 70 88" fill="none" stroke="#4A2810" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#FFE680]">¡A descansar!</h2>
+        <p class="text-lg sm:text-xl text-[#FFF8EB]/95 max-w-xs leading-snug">
+          Casero Llama ya cerró su puesto para dormir.<br/>
+          ¡Ahora vamos a jugar juntos fuera del celular!
+        </p>
+
+        <div id="sleep-summary-pill" class="bg-white/15 border border-white/25 rounded-full px-5 py-2 text-sm font-semibold">
+          Hoy guardaste 0 frutas en la canasta
+        </div>
+      </div>
+
+      <button id="btn-sleep-unlock" type="button" class="relative z-10 safe-bottom bg-white/15 hover:bg-white/25 border-2 border-white/40 text-white rounded-full px-5 py-2.5 text-sm font-semibold flex items-center gap-2 active:scale-95 transition-transform">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="3"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+        Desbloquear (solo padres)
+      </button>
+    </div>
+
+    <!-- =================================================================
+         MODAL: PUERTA PARENTAL (SUMA ESCRITA EN LETRAS)
+         ================================================================= -->
+    <div id="modal-gate" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-[#1B120C]/75 backdrop-blur-sm">
+      <div class="w-full max-w-sm bg-[#FFF8EB] border-4 border-[#B4713B] rounded-3xl p-5 shadow-2xl text-center">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#9A5524] bg-[#F6DFB8] px-3 py-1 rounded-full">
+            Puerta parental
+          </span>
+          <button id="btn-gate-close" type="button" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-[#EBD4AE] text-[#4A2810] font-bold text-lg flex items-center justify-center active:scale-90">
+            ✕
+          </button>
+        </div>
+
+        <h3 class="text-xl font-bold text-[#4A2810] mt-2">Solo para mamá o papá</h3>
+        <p id="gate-question" class="text-lg font-semibold text-[#E65142] my-3 bg-white border-2 border-[#EBD4AE] rounded-2xl py-3 px-4"></p>
+
+        <div id="gate-options" class="grid grid-cols-2 gap-3 mt-3"></div>
+        <p id="gate-feedback" class="text-sm font-semibold text-[#B83227] mt-3 min-h-[20px]"></p>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL: PANEL DE CONFIGURACIÓN PARA PADRES
+         ================================================================= -->
+    <div id="modal-settings" class="hidden absolute inset-0 z-50 flex items-center justify-center p-3 bg-[#1B120C]/75 backdrop-blur-sm">
+      <div class="w-full max-w-sm max-h-[92dvh] overflow-y-auto bg-[#FFF8EB] border-4 border-[#B4713B] rounded-3xl p-5 shadow-2xl text-[#4A2810]" style="touch-action: pan-y;">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-2xl font-bold">Panel de padres</h3>
+          <button id="btn-settings-close" type="button" aria-label="Cerrar panel" class="w-9 h-9 rounded-full bg-[#EBD4AE] text-[#4A2810] font-bold text-lg flex items-center justify-center active:scale-90">
+            ✕
+          </button>
+        </div>
+
+        <!-- Modo de juego -->
+        <div class="mb-4">
+          <label class="block text-sm font-bold text-[#7A4620] mb-1.5">Modo de juego</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-mode="guided" class="mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all">
+              🌟 Guiado<br/><span class="text-xs font-medium opacity-80">Con pistas (4 años)</span>
+            </button>
+            <button data-mode="challenge" class="mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all">
+              👂 Reto<br/><span class="text-xs font-medium opacity-80">Cuenta y confirma</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contador de sesión -->
+        <div class="mb-4">
+          <label class="block text-sm font-bold text-[#7A4620] mb-1.5">Límite por sesión</label>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button data-mins="5" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">5m</button>
+            <button data-mins="10" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">10m</button>
+            <button data-mins="15" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">15m</button>
+            <button data-mins="20" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">20m</button>
+            <button data-mins="0" class="timer-pill rounded-xl py-2 text-xs font-bold border-2">Libre</button>
+          </div>
+        </div>
+
+        <!-- Audio -->
+        <div class="mb-4 flex flex-col gap-2">
+          <label class="flex items-center justify-between bg-white border-2 border-[#EBD4AE] rounded-2xl px-3.5 py-2.5 cursor-pointer">
+            <span class="text-sm font-bold">Voz hablada (si el celular la incluye)</span>
+            <input id="toggle-voice" type="checkbox" class="w-5 h-5 accent-[#2EB872]" />
+          </label>
+          <label class="flex items-center justify-between bg-white border-2 border-[#EBD4AE] rounded-2xl px-3.5 py-2.5 cursor-pointer">
+            <span class="text-sm font-bold">Sonidos de cajón y música</span>
+            <input id="toggle-sfx" type="checkbox" class="w-5 h-5 accent-[#2EB872]" />
+          </label>
+        </div>
+
+        <!-- Acciones rápidas de validación -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button id="btn-reset-timer" type="button" class="bg-[#2EB872] hover:bg-[#24A362] text-white font-bold text-sm py-2.5 px-3 rounded-2xl shadow active:scale-95">
+            ↻ Reiniciar tiempo
+          </button>
+          <button id="btn-test-sleep" type="button" class="bg-[#3B4275] hover:bg-[#2F355E] text-white font-bold text-sm py-2.5 px-3 rounded-2xl shadow active:scale-95">
+            🌙 Probar cierre
+          </button>
+        </div>
+
+        <!-- Consejos para prueba web en Perú -->
+        <div class="bg-[#FFF1D6] border-2 border-[#F0C87A] rounded-2xl p-3 text-xs leading-relaxed text-[#6B3E1E] space-y-1.5">
+          <p><strong>💡 ¿Sin sonido o lento?</strong> Si abriste este link desde WhatsApp o Facebook, toca los 3 puntos arriba y elige <em>"Abrir en Chrome / Safari"</em>.</p>
+          <p><strong>🔒 Privacidad y bloqueo:</strong> 100% local en tu navegador, sin anuncios ni rastreo. En demo web el contador sirve para probar la transición; para bloquear otras apps usa <em>Acceso guiado</em> (iPhone) o <em>Fijar aplicación</em> (Android).</p>
+        </div>
+
+        <button id="btn-settings-done" type="button" class="toy-btn btn-green w-full py-3 mt-4 text-lg font-bold">
+          Seguir jugando
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       LÓGICA DEL JUEGO (SINGLE-FILE, ROBUSTA, SIN ALERTAS NI DEPENDENCIAS)
+       =================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------------
+         1. DATOS: FRUTAS Y ALIMENTOS DEL MERCADO PERUANO CON SÍLABAS REALES
+            Todas las ilustraciones están hechas con SVG vectoriales limpios.
+         ----------------------------------------------------------------- */
+      const MARKET_ITEMS = [
+        {
+          id: 'pan',
+          name: 'Pan',
+          spoken: 'pan',
+          syllables: ['PAN'],
+          article: 'un',
+          color: '#E09B4B',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <ellipse cx="60" cy="68" rx="46" ry="31" fill="#E8A44F" stroke="#7A4620" stroke-width="4.5"/>
+            <path d="M22 68 Q60 32 98 68" fill="#F4C16D"/>
+            <path d="M60 39 C54 55 54 78 60 95" fill="none" stroke="#9C5722" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="42" cy="54" rx="10" ry="4.5" transform="rotate(-18 42 54)" fill="#FFE5A8" opacity="0.8"/>
+            <circle cx="43" cy="70" r="3.5" fill="#4A2810"/><circle cx="77" cy="70" r="3.5" fill="#4A2810"/>
+            <circle cx="44" cy="68.8" r="1.2" fill="#FFF"/><circle cx="78" cy="68.8" r="1.2" fill="#FFF"/>
+            <ellipse cx="36" cy="76" rx="4.5" ry="2.8" fill="#FF998E" opacity="0.7"/>
+            <ellipse cx="84" cy="76" rx="4.5" ry="2.8" fill="#FF998E" opacity="0.7"/>
+            <path d="M54 81 Q60 87 66 81" fill="none" stroke="#4A2810" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'pina',
+          name: 'Piña',
+          spoken: 'piña',
+          syllables: ['PI', 'ÑA'],
+          article: 'una',
+          color: '#FFB800',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 12 L52 38 L36 22 L45 43 L28 38 L46 50 H74 L92 38 L75 43 L84 22 L68 38 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="60" cy="76" rx="31" ry="34" fill="#FFC426" stroke="#8C5800" stroke-width="4.5"/>
+            <path d="M36 60 L82 94 M31 76 L69 106 M49 48 L88 78 M84 60 L38 94 M89 76 L51 106 M71 48 L32 78" stroke="#D98A00" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+            <ellipse cx="46" cy="62" rx="6" ry="12" transform="rotate(-18 46 62)" fill="#FFF2A6" opacity="0.55"/>
+            <circle cx="50" cy="76" r="3.6" fill="#4A2810"/><circle cx="70" cy="76" r="3.6" fill="#4A2810"/>
+            <circle cx="51" cy="74.8" r="1.3" fill="#FFF"/><circle cx="71" cy="74.8" r="1.3" fill="#FFF"/>
+            <path d="M54 86 Q60 91 66 86" fill="none" stroke="#4A2810" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'uva',
+          name: 'Uva',
+          spoken: 'uva',
+          syllables: ['U', 'VA'],
+          article: 'una',
+          color: '#8B46C6',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 28 C60 15 68 10 74 12" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M58 26 C44 12 24 22 34 38 C46 38 56 33 58 26 Z" fill="#32BD72" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
+            <g stroke="#4E1F78" stroke-width="3.5">
+              <circle cx="43" cy="48" r="14" fill="#9B51E0"/><circle cx="60" cy="48" r="14" fill="#8A3ED1"/><circle cx="77" cy="48" r="14" fill="#9B51E0"/>
+              <circle cx="50" cy="68" r="14" fill="#8A3ED1"/><circle cx="70" cy="68" r="14" fill="#9B51E0"/>
+              <circle cx="60" cy="89" r="14" fill="#9B51E0"/>
+            </g>
+            <circle cx="39" cy="43" r="4" fill="#E3C2FF" opacity="0.8"/>
+            <circle cx="56" cy="43" r="4" fill="#E3C2FF" opacity="0.8"/>
+            <circle cx="73" cy="43" r="4" fill="#E3C2FF" opacity="0.8"/>
+            <circle cx="55" cy="89" r="2.8" fill="#2A0F45"/><circle cx="65" cy="89" r="2.8" fill="#2A0F45"/>
+            <path d="M56 95 Q60 99 64 95" fill="none" stroke="#2A0F45" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'mango',
+          name: 'Mango',
+          spoken: 'mango',
+          syllables: ['MAN', 'GO'],
+          article: 'un',
+          color: '#FF914D',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="gMango" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF5E5B"/>
+                <stop offset="45%" stop-color="#FFAE2B"/>
+                <stop offset="100%" stop-color="#FFE047"/>
+              </linearGradient>
+            </defs>
+            <path d="M62 24 C63 14 70 10 75 11" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M62 22 C44 10 26 18 32 32 C46 34 57 29 62 22 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M54 28 C82 22 98 46 92 74 C86 100 56 108 38 96 C22 86 24 62 36 44 C42 35 48 30 54 28 Z" fill="url(#gMango)" stroke="#8A3B12" stroke-width="4.5"/>
+            <ellipse cx="48" cy="48" rx="6" ry="12" transform="rotate(28 48 48)" fill="#FFF2B8" opacity="0.6"/>
+            <circle cx="51" cy="68" r="3.6" fill="#4A2810"/><circle cx="71" cy="68" r="3.6" fill="#4A2810"/>
+            <circle cx="52" cy="66.8" r="1.2" fill="#FFF"/><circle cx="72" cy="66.8" r="1.2" fill="#FFF"/>
+            <path d="M55 79 Q61 85 67 79" fill="none" stroke="#4A2810" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'pera',
+          name: 'Pera',
+          spoken: 'pera',
+          syllables: ['PE', 'RA'],
+          article: 'una',
+          color: '#A5D63E',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 22 C60 12 67 8 72 9" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M62 20 C78 8 95 16 90 29 C77 32 68 27 62 20 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M60 24 C74 24 78 44 82 54 C91 68 95 88 80 100 C70 108 50 108 40 100 C25 88 29 68 38 54 C42 44 46 24 60 24 Z" fill="#B5E048" stroke="#4C7316" stroke-width="4.5"/>
+            <ellipse cx="46" cy="70" rx="6" ry="13" transform="rotate(-12 46 70)" fill="#E7FAAD" opacity="0.7"/>
+            <circle cx="50" cy="76" r="3.6" fill="#324710"/><circle cx="70" cy="76" r="3.6" fill="#324710"/>
+            <circle cx="51" cy="74.8" r="1.2" fill="#FFF"/><circle cx="71" cy="74.8" r="1.2" fill="#FFF"/>
+            <path d="M54 86 Q60 91 66 86" fill="none" stroke="#324710" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'fresa',
+          name: 'Fresa',
+          spoken: 'fresa',
+          syllables: ['FRE', 'SA'],
+          article: 'una',
+          color: '#F24452',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 26 C40 20 26 42 30 62 C34 86 50 104 60 108 C70 104 86 86 90 62 C94 42 80 20 60 26 Z" fill="#FF4B5C" stroke="#8F1D29" stroke-width="4.5"/>
+            <path d="M60 14 L52 28 L33 22 L42 38 L29 44 L48 40 L60 46 L72 40 L91 44 L78 38 L87 22 L68 28 Z" fill="#2EB872" stroke="#186E42" stroke-width="3" stroke-linejoin="round"/>
+            <g fill="#FFE066">
+              <ellipse cx="42" cy="56" rx="2.3" ry="3.5"/><ellipse cx="78" cy="56" rx="2.3" ry="3.5"/>
+              <ellipse cx="46" cy="84" rx="2.3" ry="3.5"/><ellipse cx="74" cy="84" rx="2.3" ry="3.5"/>
+              <ellipse cx="60" cy="94" rx="2.3" ry="3.5"/>
+            </g>
+            <circle cx="51" cy="64" r="3.6" fill="#4A1219"/><circle cx="69" cy="64" r="3.6" fill="#4A1219"/>
+            <circle cx="52" cy="62.8" r="1.2" fill="#FFF"/><circle cx="70" cy="62.8" r="1.2" fill="#FFF"/>
+            <path d="M55 74 Q60 79 65 74" fill="none" stroke="#4A1219" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'limon',
+          name: 'Limón',
+          spoken: 'limón',
+          syllables: ['LI', 'MÓN'],
+          article: 'un',
+          color: '#32C766',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M58 24 C59 14 66 10 70 11" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 22 C74 10 92 18 86 31 C75 34 66 28 60 22 Z" fill="#1F9E50" stroke="#0F5C2C" stroke-width="3.2"/>
+            <path d="M25 66 C25 40 42 26 60 26 C78 26 95 40 95 66 C95 92 78 104 60 104 C42 104 25 92 25 66 Z" fill="#4ADE63" stroke="#186E34" stroke-width="4.5"/>
+            <ellipse cx="44" cy="48" rx="7" ry="12" transform="rotate(28 44 48)" fill="#C6F7C2" opacity="0.65"/>
+            <circle cx="49" cy="66" r="3.6" fill="#134520"/><circle cx="71" cy="66" r="3.6" fill="#134520"/>
+            <circle cx="50" cy="64.8" r="1.2" fill="#FFF"/><circle cx="72" cy="64.8" r="1.2" fill="#FFF"/>
+            <path d="M54 78 Q60 83 66 78" fill="none" stroke="#134520" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'papaya',
+          name: 'Papaya',
+          spoken: 'papaya',
+          syllables: ['PA', 'PA', 'YA'],
+          article: 'una',
+          color: '#FF7E36',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M59 18 C60 11 64 8 68 9" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 18 C82 18 98 44 92 74 C86 102 68 110 56 108 C42 106 24 88 26 62 C28 38 40 18 60 18 Z" fill="#FFA824" stroke="#7A4620" stroke-width="4.5"/>
+            <path d="M60 28 C76 28 84 48 80 72 C76 92 64 99 56 97 C46 95 36 80 38 60 C40 42 46 28 60 28 Z" fill="#FF6E3B"/>
+            <g fill="#2C1C14">
+              <circle cx="59" cy="44" r="3.5"/><circle cx="65" cy="51" r="3.5"/><circle cx="53" cy="52" r="3.5"/>
+              <circle cx="62" cy="61" r="3.5"/><circle cx="55" cy="65" r="3.5"/><circle cx="61" cy="72" r="3.5"/>
+            </g>
+            <circle cx="48" cy="84" r="3.2" fill="#2C1C14"/><circle cx="69" cy="84" r="3.2" fill="#2C1C14"/>
+            <path d="M54 91 Q59 95 64 91" fill="none" stroke="#2C1C14" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'platano',
+          name: 'Plátano',
+          spoken: 'plátano',
+          syllables: ['PLÁ', 'TA', 'NO'],
+          article: 'un',
+          color: '#FFE03D',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M35 19 L44 26" stroke="#6B3614" stroke-width="7" stroke-linecap="round"/>
+            <path d="M40 24 C30 56 36 86 68 96 C84 101 98 96 102 88 C104 84 101 78 96 77 C72 78 58 64 54 34 C53 26 46 20 40 24 Z" fill="#FFE03D" stroke="#8C6700" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M46 34 C44 58 56 80 82 86" fill="none" stroke="#FFF8B0" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="99" cy="86" r="4" fill="#6B3614"/>
+            <circle cx="54" cy="72" r="3.4" fill="#4A2810"/><circle cx="68" cy="78" r="3.4" fill="#4A2810"/>
+            <path d="M55 83 Q61 88 66 85" fill="none" stroke="#4A2810" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'lucuma',
+          name: 'Lúcuma',
+          spoken: 'lúcuma',
+          syllables: ['LÚ', 'CU', 'MA'],
+          article: 'una',
+          color: '#F09B29',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <!-- Fruta verde-oliva exterior de la lúcuma peruana -->
+            <ellipse cx="60" cy="64" rx="40" ry="38" fill="#6E822B" stroke="#394712" stroke-width="4.5"/>
+            <!-- Interior dorado-anaranjado cremoso -->
+            <path d="M60 28 C82 28 96 44 96 64 C96 84 82 98 60 98 C38 98 28 84 28 64 C28 44 38 28 60 28 Z" fill="#F7A72B"/>
+            <ellipse cx="60" cy="64" rx="28" ry="26" fill="#FFC947"/>
+            <!-- Semilla brillante chocolate clásica -->
+            <ellipse cx="60" cy="66" rx="15" ry="17" fill="#593218" stroke="#361C0A" stroke-width="3"/>
+            <ellipse cx="55" cy="59" rx="4" ry="7" transform="rotate(-18 55 59)" fill="#A86E44" opacity="0.7"/>
+            <circle cx="55" cy="66" r="2.6" fill="#FFF8EB"/><circle cx="65" cy="66" r="2.6" fill="#FFF8EB"/>
+            <path d="M55 73 Q60 77 65 73" fill="none" stroke="#FFF8EB" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'sandia',
+          name: 'Sandía',
+          spoken: 'sandía',
+          syllables: ['SAN', 'DÍ', 'A'],
+          article: 'una',
+          color: '#FF4B5C',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M12 50 A48 48 0 0 0 108 50 Z" fill="#299E54" stroke="#145E2E" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M20 50 A40 40 0 0 0 100 50 Z" fill="#FFF6DE"/>
+            <path d="M26 50 A34 34 0 0 0 94 50 Z" fill="#FF4B5C"/>
+            <ellipse cx="42" cy="62" rx="3" ry="4.5" fill="#2E1B16" transform="rotate(15 42 62)"/>
+            <ellipse cx="78" cy="62" rx="3" ry="4.5" fill="#2E1B16" transform="rotate(-15 78 62)"/>
+            <ellipse cx="60" cy="76" rx="3" ry="4.5" fill="#2E1B16"/>
+            <circle cx="51" cy="58" r="3.4" fill="#2E1B16"/><circle cx="69" cy="58" r="3.4" fill="#2E1B16"/>
+            <path d="M55 66 Q60 70 65 66" fill="none" stroke="#2E1B16" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'naranja',
+          name: 'Naranja',
+          spoken: 'naranja',
+          syllables: ['NA', 'RAN', 'JA'],
+          article: 'una',
+          color: '#FF8C1A',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 22 C60 12 67 8 71 9" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 22 C44 10 26 18 33 32 C46 34 55 29 60 22 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5"/>
+            <circle cx="60" cy="66" r="38" fill="#FF921F" stroke="#9E4800" stroke-width="4.5"/>
+            <ellipse cx="42" cy="50" rx="7" ry="12" transform="rotate(28 42 50)" fill="#FFD699" opacity="0.55"/>
+            <circle cx="80" cy="56" r="2" fill="#C96400"/><circle cx="84" cy="68" r="2" fill="#C96400"/><circle cx="40" cy="80" r="2" fill="#C96400"/>
+            <circle cx="49" cy="66" r="3.6" fill="#4A2400"/><circle cx="71" cy="66" r="3.6" fill="#4A2400"/>
+            <circle cx="50" cy="64.8" r="1.2" fill="#FFF"/><circle cx="72" cy="64.8" r="1.2" fill="#FFF"/>
+            <path d="M54 78 Q60 83 66 78" fill="none" stroke="#4A2400" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'mandarina',
+          name: 'Mandarina',
+          spoken: 'mandarina',
+          syllables: ['MAN', 'DA', 'RI', 'NA'],
+          article: 'una',
+          color: '#FF701C',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 28 C44 14 26 20 32 34 C44 37 54 33 60 28 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.2"/>
+            <path d="M60 28 C76 14 94 20 88 34 C76 37 66 33 60 28 Z" fill="#32D17E" stroke="#186E42" stroke-width="3.2"/>
+            <ellipse cx="60" cy="68" rx="43" ry="34" fill="#FF7924" stroke="#993A00" stroke-width="4.5"/>
+            <ellipse cx="42" cy="54" rx="11" ry="6" transform="rotate(-18 42 54)" fill="#FFD3AD" opacity="0.55"/>
+            <circle cx="48" cy="67" r="3.6" fill="#4A2100"/><circle cx="72" cy="67" r="3.6" fill="#4A2100"/>
+            <circle cx="49" cy="65.8" r="1.2" fill="#FFF"/><circle cx="73" cy="65.8" r="1.2" fill="#FFF"/>
+            <path d="M54 78 Q60 84 66 78" fill="none" stroke="#4A2100" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'chirimoya',
+          name: 'Chirimoya',
+          spoken: 'chirimoya',
+          syllables: ['CHI', 'RI', 'MO', 'YA'],
+          article: 'una',
+          color: '#73C47C',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 20 C60 12 66 9 71 10" fill="none" stroke="#5A391E" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 22 C86 22 98 46 92 74 C86 96 70 108 60 108 C50 108 34 96 28 74 C22 46 34 22 60 22 Z" fill="#82CF84" stroke="#2D6E33" stroke-width="4.5"/>
+            <!-- Escamas clásicas suaves de la chirimoya -->
+            <g fill="none" stroke="#3D8C43" stroke-width="3" stroke-linecap="round" opacity="0.72">
+              <path d="M36 44 Q46 52 56 44"/><path d="M64 44 Q74 52 84 44"/>
+              <path d="M46 34 Q60 44 74 34"/>
+              <path d="M34 62 Q43 68 52 62"/><path d="M68 62 Q77 68 86 62"/>
+              <path d="M40 88 Q50 94 60 88"/><path d="M60 88 Q70 94 80 88"/>
+            </g>
+            <circle cx="49" cy="69" r="3.6" fill="#1C4220"/><circle cx="71" cy="69" r="3.6" fill="#1C4220"/>
+            <circle cx="50" cy="67.8" r="1.2" fill="#FFF"/><circle cx="72" cy="67.8" r="1.2" fill="#FFF"/>
+            <path d="M54 79 Q60 84 66 79" fill="none" stroke="#1C4220" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'maracuya',
+          name: 'Maracuyá',
+          spoken: 'maracuyá',
+          syllables: ['MA', 'RA', 'CU', 'YÁ'],
+          article: 'un',
+          color: '#FFD21F',
+          svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M60 22 C60 12 72 8 78 14 C82 18 76 23 72 19" fill="none" stroke="#3E7A2C" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="60" cy="64" r="38" fill="#FFD92E" stroke="#9A6D00" stroke-width="4.5"/>
+            <ellipse cx="43" cy="48" rx="7" ry="13" transform="rotate(28 43 48)" fill="#FFF7B8" opacity="0.7"/>
+            <circle cx="78" cy="54" r="2.2" fill="#D49500"/><circle cx="82" cy="72" r="2.2" fill="#D49500"/><circle cx="42" cy="82" r="2.2" fill="#D49500"/>
+            <circle cx="49" cy="64" r="3.6" fill="#4A2D00"/><circle cx="71" cy="64" r="3.6" fill="#4A2D00"/>
+            <circle cx="50" cy="62.8" r="1.2" fill="#FFF"/><circle cx="72" cy="62.8" r="1.2" fill="#FFF"/>
+            <path d="M54 76 Q60 82 66 76" fill="none" stroke="#4A2D00" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      // Secuencia amable para la primera canasta (1 → 2 → 3 → 2 → 3 sílabas)
+      const FIRST_BASKET_ORDER = ['pan', 'pina', 'papaya', 'uva', 'lucuma'];
+
+      /* -----------------------------------------------------------------
+         2. MOTOR DE SONIDO: TONE.JS + RESPALDO NATIVO WEB AUDIO API
+            Garantiza respuesta instantánea incluso sin conexión a CDN.
+         ----------------------------------------------------------------- */
+      const PENTATONIC = ['C5', 'D5', 'E5', 'G5', 'A5'];
+      const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0];
+
+      const AudioEngine = {
+        ready: false,
+        useTone: false,
+        nativeCtx: null,
+        cajonLow: null,
+        cajonSnap: null,
+        marimba: null,
+
+        unlock() {
+          try {
+            if (window.Tone && typeof window.Tone.start === 'function') {
+              window.Tone.start().catch(() => {});
+              if (!this.cajonLow) {
+                this.cajonLow = new window.Tone.MembraneSynth({
+                  pitchDecay: 0.04,
+                  octaves: 3.5,
+                  oscillator: { type: 'sine' },
+                  envelope: { attack: 0.002, decay: 0.16, sustain: 0, release: 0.08 }
+                }).toDestination();
+                this.cajonLow.volume.value = -4;
+
+                this.cajonSnap = new window.Tone.NoiseSynth({
+                  noise: { type: 'pink' },
+                  envelope: { attack: 0.001, decay: 0.06, sustain: 0 }
+                }).toDestination();
+                this.cajonSnap.volume.value = -16;
+
+                this.marimba = new window.Tone.PolySynth(window.Tone.Synth, {
+                  oscillator: { type: 'triangle' },
+                  envelope: { attack: 0.005, decay: 0.24, sustain: 0.02, release: 0.2 }
+                }).toDestination();
+                this.marimba.volume.value = -8;
+              }
+              this.useTone = true;
+            }
+          } catch (_err) {
+            this.useTone = false;
+          }
+
+          // Prepara también Web Audio API nativo como respaldo infalible
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              if (!this.nativeCtx) this.nativeCtx = new AudioCtx();
+              if (this.nativeCtx.state === 'suspended') {
+                this.nativeCtx.resume().catch(() => {});
+              }
+            }
+          } catch (_err) {
+            // Silencioso si el navegador no soporta audio
+          }
+          this.ready = true;
+        },
+
+        playBeat(stepIndex = 0, isDemo = false) {
+          if (!state.settings.sfx) return;
+          if (!this.ready) this.unlock();
+
+          const noteIdx = Math.min(Math.max(stepIndex, 0), PENTATONIC.length - 1);
+
+          if (this.useTone && window.Tone && window.Tone.context.state === 'running') {
+            try {
+              const now = window.Tone.now();
+              this.cajonLow.triggerAttackRelease(isDemo ? 'A2' : 'G2', '16n', now);
+              if (!isDemo) this.cajonSnap.triggerAttackRelease('32n', now);
+              this.marimba.triggerAttackRelease(PENTATONIC[noteIdx], '8n', now + 0.01);
+              return;
+            } catch (_err) { /* cae al respaldo nativo */ }
+          }
+
+          this._nativeTone(PENTATONIC_HZ[noteIdx], 0.18, 'triangle', 0.22);
+          this._nativeTone(isDemo ? 110 : 98, 0.12, 'sine', 0.28);
+        },
+
+        playCelebrate() {
+          if (!state.settings.sfx) return;
+          if (!this.ready) this.unlock();
+          const notes = ['C5', 'E5', 'G5', 'C6'];
+          const freqs = [523.25, 659.25, 783.99, 1046.5];
+
+          if (this.useTone && window.Tone && window.Tone.context.state === 'running') {
+            try {
+              const now = window.Tone.now();
+              notes.forEach((n, i) => this.marimba.triggerAttackRelease(n, '8n', now + i * 0.095));
+              return;
+            } catch (_err) {}
+          }
+          freqs.forEach((f, i) => {
+            setTimeout(() => this._nativeTone(f, 0.25, 'triangle', 0.2), i * 95);
+          });
+        },
+
+        playGentleOops() {
+          if (!state.settings.sfx) return;
+          if (!this.ready) this.unlock();
+          if (this.useTone && window.Tone && window.Tone.context.state === 'running') {
+            try {
+              const now = window.Tone.now();
+              this.marimba.triggerAttackRelease('E4', '16n', now);
+              this.marimba.triggerAttackRelease('D4', '8n', now + 0.11);
+              return;
+            } catch (_err) {}
+          }
+          this._nativeTone(329.63, 0.14, 'sine', 0.18);
+          setTimeout(() => this._nativeTone(293.66, 0.18, 'sine', 0.16), 110);
+        },
+
+        playSleepChime() {
+          if (!state.settings.sfx) return;
+          const freqs = [523.25, 440, 349.23];
+          freqs.forEach((f, i) => {
+            setTimeout(() => this._nativeTone(f, 0.45, 'sine', 0.14), i * 240);
+          });
+        },
+
+        _nativeTone(freq, dur, type, vol) {
+          try {
+            if (!this.nativeCtx) return;
+            const ctx = this.nativeCtx;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + dur + 0.02);
+          } catch (_err) {}
+        }
+      };
+
+      /* -----------------------------------------------------------------
+         3. VOZ HABLADA OPCIONAL (SOLO FRASES COMPLETAS NATURALES)
+            Nunca bloquea el juego si el navegador no tiene voz española.
+         ----------------------------------------------------------------- */
+      let spanishVoice = null;
+      function pickSpanishVoice() {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          spanishVoice =
+            voices.find(v => /es-PE/i.test(v.lang)) ||
+            voices.find(v => /es-419|es-MX|es-CO|es-CL|es-AR/i.test(v.lang)) ||
+            voices.find(v => /^es/i.test(v.lang)) ||
+            null;
+        } catch (_err) {}
+      }
+
+      if ('speechSynthesis' in window) {
+        pickSpanishVoice();
+        try {
+          window.speechSynthesis.onvoiceschanged = pickSpanishVoice;
+        } catch (_err) {}
+      }
+
+      function speak(text, rate = 0.88) {
+        if (!state.settings.voice || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = spanishVoice ? spanishVoice.lang : 'es-PE';
+          if (spanishVoice) u.voice = spanishVoice;
+          u.rate = rate;
+          u.pitch = 1.12;
+          u.volume = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (_err) {}
+      }
+
+      function cancelSpeech() {
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (_err) {}
+      }
+
+      /* -----------------------------------------------------------------
+         4. ESTADO GLOBAL Y PERSISTENCIA SEGURA EN LOCALSTORAGE
+         ----------------------------------------------------------------- */
+      const STORAGE_KEY = 'mercado_silabas_v1';
+      const BASKET_SIZE = 5;
+
+      const defaultSettings = {
+        mode: 'guided',        // 'guided' | 'challenge'
+        limitMinutes: 15,      // 0 = libre
+        voice: true,
+        sfx: true
+      };
+
+      const state = {
+        phase: 'SPLASH',       // 'SPLASH' | 'DEMO' | 'PLAYING' | 'CELEBRATING' | 'PARTY' | 'SLEEP'
+        settings: { ...defaultSettings },
+        remainingSec: defaultSettings.limitMinutes * 60,
+        totalPacked: 0,
+        basketItems: [],
+        deck: [],
+        currentFruit: null,
+        currentBeat: 0,
+        roundToken: 0,
+        canInterruptDemo: false,
+        lastTapMs: 0,
+        activePointerId: null,
+        idleTimerId: null,
+        isModalOpen: false,
+        timerIntervalId: null,
+        gateAnswer: 0,
+        gatePurpose: 'settings', // 'settings' | 'unlock'
+        sleepWarned: false
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings) {
+            state.settings = { ...defaultSettings, ...parsed.settings };
+          }
+          if (typeof parsed.remainingSec === 'number' && parsed.remainingSec >= 0) {
+            state.remainingSec = parsed.remainingSec;
+          } else {
+            state.remainingSec = state.settings.limitMinutes * 60;
+          }
+          if (typeof parsed.totalPacked === 'number' && parsed.totalPacked >= 0) {
+            state.totalPacked = parsed.totalPacked;
+          }
+        } catch (_err) {
+          // Navegación privada o WebView restringido: continúa en memoria
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            settings: state.settings,
+            remainingSec: state.remainingSec,
+            totalPacked: state.totalPacked
+          }));
+        } catch (_err) {}
+      }
+
+      /* -----------------------------------------------------------------
+         5. REFERENCIAS DOM
+         ----------------------------------------------------------------- */
+      const el = {
+        shell: document.getElementById('app-shell'),
+        canvas: document.getElementById('fx-canvas'),
+        hudBasketDots: document.getElementById('hud-basket-dots'),
+        hudTimerPill: document.getElementById('hud-timer-pill'),
+        hudTimerIcon: document.getElementById('hud-timer-icon'),
+        hudTimerText: document.getElementById('hud-timer-text'),
+        llamaWrap: document.getElementById('llama-wrap'),
+        llamaEyesOpen: document.getElementById('llama-eyes-open'),
+        llamaEyesClosed: document.getElementById('llama-eyes-closed'),
+        llamaMouthSmile: document.getElementById('llama-mouth-smile'),
+        llamaMouthOpen: document.getElementById('llama-mouth-open'),
+        llamaMoodBadge: document.getElementById('llama-mood-badge'),
+        fruitStageBtn: document.getElementById('fruit-stage-btn'),
+        fruitSvgSlot: document.getElementById('fruit-svg-slot'),
+        sylWordRow: document.getElementById('syllable-word-row'),
+        beatRow: document.getElementById('beat-circles-row'),
+        btnReplay: document.getElementById('btn-replay'),
+        btnCajon: document.getElementById('btn-cajon'),
+        cajonRipples: document.getElementById('cajon-ripples'),
+        guideHand: document.getElementById('guide-hand'),
+        targetBasket: document.getElementById('target-basket'),
+        btnCheckChallenge: document.getElementById('btn-check-challenge'),
+        overlaySplash: document.getElementById('overlay-splash'),
+        btnStart: document.getElementById('btn-start'),
+        btnSplashLock: document.getElementById('btn-splash-lock'),
+        overlayParty: document.getElementById('overlay-party'),
+        partyFruitsGrid: document.getElementById('party-fruits-grid'),
+        btnNextBasket: document.getElementById('btn-next-basket'),
+        overlaySleep: document.getElementById('overlay-sleep'),
+        sleepSummaryPill: document.getElementById('sleep-summary-pill'),
+        btnSleepUnlock: document.getElementById('btn-sleep-unlock'),
+        btnParentLock: document.getElementById('btn-parent-lock'),
+        modalGate: document.getElementById('modal-gate'),
+        gateQuestion: document.getElementById('gate-question'),
+        gateOptions: document.getElementById('gate-options'),
+        gateFeedback: document.getElementById('gate-feedback'),
+        btnGateClose: document.getElementById('btn-gate-close'),
+        modalSettings: document.getElementById('modal-settings'),
+        btnSettingsClose: document.getElementById('btn-settings-close'),
+        btnSettingsDone: document.getElementById('btn-settings-done'),
+        toggleVoice: document.getElementById('toggle-voice'),
+        toggleSfx: document.getElementById('toggle-sfx'),
+        btnResetTimer: document.getElementById('btn-reset-timer'),
+        btnTestSleep: document.getElementById('btn-test-sleep'),
+        splashLlamaSlot: document.getElementById('splash-llama-slot'),
+        splashFruitLeft: document.getElementById('splash-fruit-left'),
+        splashFruitRight: document.getElementById('splash-fruit-right')
+      };
+
+      /* -----------------------------------------------------------------
+         6. CANVAS RESPONSIVO DE CONFETI Y CHISPAS
+         ----------------------------------------------------------------- */
+      const fxCtx = el.canvas.getContext('2d');
+      let particles = [];
+      let fxWidth = 0;
+      let fxHeight = 0;
+
+      function resizeFxCanvas() {
+        const rect = el.shell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxWidth = Math.max(1, rect.width);
+        fxHeight = Math.max(1, rect.height);
+        el.canvas.width = Math.round(fxWidth * dpr);
+        el.canvas.height = Math.round(fxHeight * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnBurst(x, y, count = 18, mode = 'spark') {
+        const palette = ['#FFB800', '#FF5E5B', '#2EB872', '#00BBF9', '#FFF3B0', '#9B5DE5'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (mode === 'confetti' ? 3.5 : 2.2) + Math.random() * (mode === 'confetti' ? 5.5 : 3.2);
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (mode === 'confetti' ? 3.6 : 1.5),
+            size: mode === 'confetti' ? 6 + Math.random() * 6 : 5 + Math.random() * 4,
+            color: palette[i % palette.length],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            life: 1,
+            decay: mode === 'confetti' ? 0.013 : 0.028,
+            gravity: mode === 'confetti' ? 0.16 : 0.09,
+            shape: mode === 'confetti' ? (i % 2 === 0 ? 'rect' : 'circle') : 'star'
+          });
+        }
+      }
+
+      function drawStar(ctx, x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const px = x + Math.cos(a) * r;
+          const py = y + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function animateLoop() {
+        if (particles.length > 0) {
+          fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.rot += p.vr;
+            p.life -= p.decay;
+
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            fxCtx.save();
+            fxCtx.globalAlpha = Math.max(0, p.life);
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.rot);
+            fxCtx.fillStyle = p.color;
+
+            if (p.shape === 'rect') {
+              fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            } else if (p.shape === 'star') {
+              drawStar(fxCtx, 0, 0, p.size);
+            } else {
+              fxCtx.beginPath();
+              fxCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
+            fxCtx.restore();
+          }
+        } else {
+          fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+        }
+        requestAnimationFrame(animateLoop);
+      }
+
+      /* -----------------------------------------------------------------
+         7. EXPRESIONES Y PARPADEO DE LA CASERA LLAMA
+         ----------------------------------------------------------------- */
+      function setLlamaExpression(kind) {
+        if (kind === 'blink' || kind === 'sleepy') {
+          el.llamaEyesOpen.classList.add('hidden');
+          el.llamaEyesClosed.classList.remove('hidden');
+        } else {
+          el.llamaEyesOpen.classList.remove('hidden');
+          el.llamaEyesClosed.classList.add('hidden');
+        }
+
+        if (kind === 'joy' || kind === 'sleepy') {
+          el.llamaMouthSmile.classList.add('hidden');
+          el.llamaMouthOpen.classList.remove('hidden');
+        } else {
+          el.llamaMouthSmile.classList.remove('hidden');
+          el.llamaMouthOpen.classList.add('hidden');
+        }
+      }
+
+      function hopLlama(badgeEmoji = '') {
+        el.llamaWrap.classList.remove('llama-hop');
+        void el.llamaWrap.offsetWidth;
+        el.llamaWrap.classList.add('llama-hop');
+        if (badgeEmoji) {
+          el.llamaMoodBadge.textContent = badgeEmoji;
+          el.llamaMoodBadge.classList.remove('hidden');
+          setTimeout(() => {
+            if (state.phase !== 'SLEEP') el.llamaMoodBadge.classList.add('hidden');
+          }, 1250);
+        }
+      }
+
+      function startBlinkCycle() {
+        setInterval(() => {
+          if (state.phase === 'SLEEP' || state.phase === 'CELEBRATING') return;
+          setLlamaExpression('blink');
+          setTimeout(() => {
+            if (state.phase !== 'SLEEP') setLlamaExpression('normal');
+          }, 170);
+        }, 4300);
+      }
+
+      /* -----------------------------------------------------------------
+         8. BARAJA Y SELECCIÓN DE FRUTAS
+         ----------------------------------------------------------------- */
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function nextFruitFromDeck() {
+        if (state.deck.length === 0) {
+          if (state.totalPacked === 0 && state.basketItems.length === 0) {
+            const first = FIRST_BASKET_ORDER.map(id => MARKET_ITEMS.find(x => x.id === id)).filter(Boolean);
+            const rest = shuffle(MARKET_ITEMS.filter(x => !FIRST_BASKET_ORDER.includes(x.id)));
+            state.deck = [...first, ...rest];
+          } else {
+            state.deck = shuffle(MARKET_ITEMS);
+            // Evitar que salga la misma fruta dos veces seguidas
+            if (state.currentFruit && state.deck[0].id === state.currentFruit.id) {
+              const last = state.deck.shift();
+              state.deck.push(last);
+            }
+          }
+        }
+        return state.deck.shift();
+      }
+
+      /* -----------------------------------------------------------------
+         9. RENDERIZADO DE UI (CANASTA, SÍLABAS, CÍRCULOS, TEMPORIZADOR)
+         ----------------------------------------------------------------- */
+      function renderBasketHud() {
+        el.hudBasketDots.innerHTML = '';
+        for (let i = 0; i < BASKET_SIZE; i++) {
+          const dot = document.createElement('span');
+          const filled = i < state.basketItems.length;
+          dot.className = `w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${
+            filled
+              ? 'bg-[#2EB872] border-[#186E42] scale-110'
+              : 'bg-[#EBD4AE] border-[#C9A978]'
+          }`;
+          el.hudBasketDots.appendChild(dot);
+        }
+      }
+
+      function renderRightSlotMode() {
+        if (state.settings.mode === 'challenge') {
+          el.targetBasket.classList.add('hidden');
+          el.btnCheckChallenge.classList.remove('hidden');
+          el.btnCheckChallenge.style.opacity = state.currentBeat > 0 ? '1' : '0.42';
+          el.btnCheckChallenge.disabled = state.currentBeat === 0;
+        } else {
+          el.btnCheckChallenge.classList.add('hidden');
+          el.targetBasket.classList.remove('hidden');
+        }
+      }
+
+      function renderSyllableVisuals() {
+        const fruit = state.currentFruit;
+        if (!fruit) return;
+
+        // Etiqueta de sílabas
+        el.sylWordRow.innerHTML = '';
+        if (state.settings.mode === 'guided') {
+          fruit.syllables.forEach((syl, idx) => {
+            const pill = document.createElement('span');
+            pill.className = 'syl-pill text-xl sm:text-2xl';
+            pill.dataset.index = String(idx);
+            pill.textContent = syl;
+            el.sylWordRow.appendChild(pill);
+          });
+        } else {
+          // En Modo Reto mostramos el nombre completo sin separar para estimular el oído
+          const title = document.createElement('span');
+          title.className = 'syl-pill text-xl sm:text-2xl px-5';
+          title.textContent = fruit.name.toUpperCase();
+          el.sylWordRow.appendChild(title);
+        }
+
+        // Círculos de conteo rítmico
+        el.beatRow.innerHTML = '';
+        const count = state.settings.mode === 'guided' ? fruit.syllables.length : state.currentBeat;
+        if (state.settings.mode === 'challenge' && count === 0) {
+          const hint = document.createElement('span');
+          hint.className = 'text-sm font-bold text-[#FFF8EB] bg-[#4A2810]/30 rounded-full px-4 py-2';
+          hint.textContent = '👂 Escucha y toca el cajón';
+          el.beatRow.appendChild(hint);
+        } else {
+          for (let i = 0; i < count; i++) {
+            const c = document.createElement('div');
+            c.className = 'beat-circle';
+            c.dataset.index = String(i);
+            c.innerHTML = `<svg class="w-6 h-6 text-[#FFF8E7]/75" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.8l-5.6 2.9 1.1-6.2L3 9.1l6.2-.9z"/></svg>`;
+            if (state.settings.mode === 'challenge' && i < state.currentBeat) {
+              c.classList.add('filled');
+              const starSvg = c.querySelector('svg');
+              if (starSvg) starSvg.setAttribute('class', 'w-7 h-7 text-white');
+            }
+            el.beatRow.appendChild(c);
+          }
+        }
+        renderRightSlotMode();
+      }
+
+      function highlightCircle(idx, modeClass) {
+        const circle = el.beatRow.querySelector(`.beat-circle[data-index="${idx}"]`);
+        if (circle) {
+          circle.classList.remove('demo-lit', 'filled');
+          void circle.offsetWidth;
+          circle.classList.add(modeClass);
+          const svg = circle.querySelector('svg');
+          if (svg) svg.setAttribute('class', 'w-7 h-7 text-white');
+        }
+        const pill = el.sylWordRow.querySelector(`.syl-pill[data-index="${idx}"]`);
+        if (pill) {
+          pill.classList.remove('demo-lit', 'lit');
+          void pill.offsetWidth;
+          pill.classList.add(modeClass === 'demo-lit' ? 'demo-lit' : 'lit');
+        }
+      }
+
+      function clearDemoHighlights() {
+        el.beatRow.querySelectorAll('.beat-circle').forEach(c => {
+          c.classList.remove('demo-lit');
+          const svg = c.querySelector('svg');
+          if (svg && !c.classList.contains('filled')) {
+            svg.setAttribute('class', 'w-6 h-6 text-[#FFF8E7]/75');
+          }
+        });
+        el.sylWordRow.querySelectorAll('.syl-pill').forEach(p => {
+          p.classList.remove('demo-lit');
+        });
+      }
+
+      function clearIdleHint() {
+        if (state.idleTimerId) {
+          clearTimeout(state.idleTimerId);
+          state.idleTimerId = null;
+        }
+        el.guideHand.classList.add('hidden');
+      }
+
+      function scheduleIdleHint() {
+        clearIdleHint();
+        if (state.phase !== 'PLAYING' || state.isModalOpen) return;
+        state.idleTimerId = setTimeout(() => {
+          if (state.phase === 'PLAYING' && !state.isModalOpen) {
+            el.guideHand.classList.remove('hidden');
+          }
+        }, 5200);
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function updateTimerDisplay() {
+        if (state.settings.limitMinutes === 0) {
+          el.hudTimerIcon.textContent = '∞';
+          el.hudTimerText.textContent = 'Libre';
+          el.shell.classList.remove('sunset-mode');
+          return;
+        }
+        el.hudTimerText.textContent = formatMMSS(state.remainingSec);
+
+        if (state.remainingSec <= 120 && state.remainingSec > 0) {
+          el.hudTimerIcon.textContent = '🌅';
+          el.shell.classList.add('sunset-mode');
+          if (!state.sleepWarned && state.phase !== 'SPLASH' && state.phase !== 'SLEEP') {
+            state.sleepWarned = true;
+            hopLlama('🥱');
+            setLlamaExpression('sleepy');
+            setTimeout(() => {
+              if (state.phase !== 'SLEEP') setLlamaExpression('normal');
+            }, 1800);
+          }
+        } else {
+          el.hudTimerIcon.textContent = '☀️';
+          el.shell.classList.remove('sunset-mode');
+        }
+      }
+
+      /* -----------------------------------------------------------------
+         10. CONTADOR DE SESIÓN Y PANTALLA DE DESPEDIDA
+         ----------------------------------------------------------------- */
+      function startSessionTicker() {
+        if (state.timerIntervalId) clearInterval(state.timerIntervalId);
+        state.timerIntervalId = setInterval(() => {
+          if (
+            state.settings.limitMinutes === 0 ||
+            state.phase === 'SPLASH' ||
+            state.phase === 'SLEEP' ||
+            state.isModalOpen
+          ) {
+            return;
+          }
+          state.remainingSec = Math.max(0, state.remainingSec - 1);
+          updateTimerDisplay();
+          if (state.remainingSec % 5 === 0 || state.remainingSec === 0) {
+            persistState();
+          }
+          if (state.remainingSec === 0) {
+            enterSleepScreen();
+          }
+        }, 1000);
+      }
+
+      function enterSleepScreen() {
+        state.roundToken++;
+        clearIdleHint();
+        cancelSpeech();
+        state.phase = 'SLEEP';
+        el.overlayParty.classList.add('hidden');
+        el.overlaySplash.classList.add('hidden');
+        const label = state.totalPacked === 1 ? '1 fruta' : `${state.totalPacked} frutas`;
+        el.sleepSummaryPill.textContent = `Hoy guardaste ${label} en la canasta`;
+        el.overlaySleep.classList.remove('hidden');
+        AudioEngine.playSleepChime();
+        speak('Casero Llama ya se fue a dormir. ¡Vamos a jugar fuera del celular!', 0.85);
+      }
+
+      /* -----------------------------------------------------------------
+         11. CICLO DE RONDAS: DEMO RÍTMICA → TOQUES DEL NIÑO → CELEBRACIÓN
+         ----------------------------------------------------------------- */
+      function startNewRound() {
+        if (state.phase === 'SLEEP') return;
+        const myRoundToken = ++state.roundToken;
+        state.phase = 'DEMO';
+        state.canInterruptDemo = false;
+        state.activePointerId = null;
+        clearIdleHint();
+
+        state.currentFruit = nextFruitFromDeck();
+        state.currentBeat = 0;
+
+        el.fruitSvgSlot.classList.remove('fruit-enter', 'fruit-beat', 'fruit-joy');
+        el.fruitSvgSlot.innerHTML = state.currentFruit.svg;
+        el.fruitSvgSlot.style.opacity = '1';
+        el.fruitSvgSlot.style.visibility = 'visible';
+        void el.fruitSvgSlot.offsetWidth;
+        el.fruitSvgSlot.classList.add('fruit-enter');
+
+        renderSyllableVisuals();
+        el.btnCajon.classList.remove('cajon-ready');
+
+        setTimeout(() => {
+          if (state.roundToken !== myRoundToken) return;
+          runSyllableDemo(false);
+        }, 380);
+      }
+
+      function runSyllableDemo(isReplay) {
+        if (!state.currentFruit || state.phase === 'SLEEP' || state.phase === 'PARTY') return;
+        const myToken = ++state.roundToken;
+        state.phase = 'DEMO';
+        state.canInterruptDemo = false;
+        state.currentBeat = 0;
+        clearIdleHint();
+
+        // Restaura visualmente el estado inicial antes de la demostración
+        renderSyllableVisuals();
+        el.btnCajon.classList.remove('cajon-ready');
+
+        const fruit = state.currentFruit;
+        hopLlama('🎵');
+        speak(fruit.spoken, 0.8);
+
+        // Permite que el niño interrumpa suavemente tras los primeros 380ms
+        setTimeout(() => {
+          if (state.roundToken === myToken) state.canInterruptDemo = true;
+        }, 380);
+
+        const beatGap = 540;
+        const startDelay = isReplay ? 260 : 480;
+
+        fruit.syllables.forEach((_syl, idx) => {
+          setTimeout(() => {
+            if (state.roundToken !== myToken) return;
+            AudioEngine.playBeat(idx, true);
+            pulseFruit();
+            if (state.settings.mode === 'guided') {
+              highlightCircle(idx, 'demo-lit');
+            }
+          }, startDelay + idx * beatGap);
+        });
+
+        // Al terminar la demo, pasa al turno del niño
+        setTimeout(() => {
+          if (state.roundToken !== myToken) return;
+          clearDemoHighlights();
+          state.phase = 'PLAYING';
+          el.btnCajon.classList.add('cajon-ready');
+          scheduleIdleHint();
+        }, startDelay + fruit.syllables.length * beatGap + 260);
+      }
+
+      function pulseFruit() {
+        el.fruitSvgSlot.classList.remove('fruit-beat', 'fruit-enter');
+        void el.fruitSvgSlot.offsetWidth;
+        el.fruitSvgSlot.classList.add('fruit-beat');
+      }
+
+      function triggerDrumEffects() {
+        el.btnCajon.classList.remove('drum-hit');
+        void el.btnCajon.offsetWidth;
+        el.btnCajon.classList.add('drum-hit');
+        setTimeout(() => el.btnCajon.classList.remove('drum-hit'), 120);
+
+        const ripple = document.createElement('span');
+        ripple.className = 'drum-ripple';
+        el.cajonRipples.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 460);
+
+        const rect = el.btnCajon.getBoundingClientRect();
+        const shellRect = el.shell.getBoundingClientRect();
+        spawnBurst(
+          rect.left - shellRect.left + rect.width / 2,
+          rect.top - shellRect.top + rect.height / 2,
+          10,
+          'spark'
+        );
+      }
+
+      function handleDrumTap(e) {
+        if (state.isModalOpen) return;
+        if (state.phase === 'SPLASH' || state.phase === 'CELEBRATING' || state.phase === 'PARTY' || state.phase === 'SLEEP') {
+          return;
+        }
+        if (state.phase === 'DEMO' && !state.canInterruptDemo) return;
+
+        // Filtro anti-palma: ignora un segundo dedo simultáneo y rebotes <220ms
+        const now = performance.now();
+        if (state.activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== state.activePointerId) {
+          return;
+        }
+        if (now - state.lastTapMs < 220) return;
+        state.lastTapMs = now;
+
+        AudioEngine.unlock();
+        clearIdleHint();
+
+        // Si el niño se adelanta durante la demo, toma el turno limpio al instante
+        if (state.phase === 'DEMO') {
+          state.roundToken++;
+          cancelSpeech();
+          clearDemoHighlights();
+          state.phase = 'PLAYING';
+          state.currentBeat = 0;
+        }
+
+        const fruit = state.currentFruit;
+        if (!fruit) return;
+
+        const targetCount = fruit.syllables.length;
+
+        if (state.settings.mode === 'guided') {
+          if (state.currentBeat >= targetCount) return;
+          const idx = state.currentBeat;
+          state.currentBeat++;
+
+          AudioEngine.playBeat(idx, false);
+          triggerDrumEffects();
+          pulseFruit();
+          highlightCircle(idx, 'filled');
+
+          if (state.currentBeat === targetCount) {
+            state.phase = 'CELEBRATING';
+            el.btnCajon.classList.remove('cajon-ready');
+            setTimeout(celebrateAndPackFruit, 340);
+          } else {
+            scheduleIdleHint();
+          }
+        } else {
+          // Modo Reto: permite hasta 6 golpes para evaluar sin bloquear premature
+          if (state.currentBeat >= 6) {
+            AudioEngine.playGentleOops();
+            return;
+          }
+          const idx = state.currentBeat;
+          state.currentBeat++;
+          AudioEngine.playBeat(idx, false);
+          triggerDrumEffects();
+          pulseFruit();
+          renderSyllableVisuals();
+          scheduleIdleHint();
+        }
+      }
+
+      function handleChallengeConfirm() {
+        if (state.phase !== 'PLAYING' || !state.currentFruit || state.currentBeat === 0) return;
+        clearIdleHint();
+
+        if (state.currentBeat === state.currentFruit.syllables.length) {
+          state.phase = 'CELEBRATING';
+          el.btnCajon.classList.remove('cajon-ready');
+          celebrateAndPackFruit();
+        } else {
+          // Sin castigos ni cruces rojas: rebote dulce y volver a escuchar
+          AudioEngine.playGentleOops();
+          hopLlama('👂');
+          speak(`Casi. Escuchemos otra vez: ${state.currentFruit.spoken}`, 0.85);
+          state.currentBeat = 0;
+          setTimeout(() => {
+            if (state.phase === 'PLAYING') runSyllableDemo(true);
+          }, 1100);
+        }
+      }
+
+      function animateFruitToBasket(onDone) {
+        const fruit = state.currentFruit;
+        const srcRect = el.fruitSvgSlot.getBoundingClientRect();
+        const dstEl = state.settings.mode === 'challenge' ? el.hudBasketDots : el.targetBasket;
+        const dstRect = dstEl.getBoundingClientRect();
+
+        const ghost = document.createElement('div');
+        ghost.id = 'flying-fruit';
+        ghost.style.left = `${srcRect.left}px`;
+        ghost.style.top = `${srcRect.top}px`;
+        ghost.style.width = `${srcRect.width}px`;
+        ghost.style.height = `${srcRect.height}px`;
+        ghost.innerHTML = fruit.svg;
+        document.body.appendChild(ghost);
+
+        el.fruitSvgSlot.style.visibility = 'hidden';
+
+        requestAnimationFrame(() => {
+          const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
+          const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
+          ghost.style.transform = `translate(${dx}px, ${dy}px) scale(0.24) rotate(18deg)`;
+          ghost.style.opacity = '0.25';
+        });
+
+        setTimeout(() => {
+          ghost.remove();
+          el.targetBasket.style.transform = 'scale(1.18)';
+          setTimeout(() => { el.targetBasket.style.transform = 'scale(1)'; }, 180);
+          onDone();
+        }, 680);
+      }
+
+      function celebrateAndPackFruit() {
+        const fruit = state.currentFruit;
+        if (!fruit || state.phase === 'SLEEP') return;
+
+        AudioEngine.playCelebrate();
+        setLlamaExpression('joy');
+        hopLlama('⭐');
+        el.fruitSvgSlot.classList.add('fruit-joy');
+
+        const shellRect = el.shell.getBoundingClientRect();
+        const fruitRect = el.fruitSvgSlot.getBoundingClientRect();
+        spawnBurst(
+          fruitRect.left - shellRect.left + fruitRect.width / 2,
+          fruitRect.top - shellRect.top + fruitRect.height / 2,
+          36,
+          'confetti'
+        );
+
+        const sylText = fruit.syllables.length === 1 ? '1 sílaba' : `${fruit.syllables.length} sílabas`;
+        speak(`¡Muy bien! ${fruit.spoken} tiene ${sylText}.`, 0.9);
+
+        state.basketItems.push(fruit);
+        state.totalPacked++;
+        renderBasketHud();
+        persistState();
+
+        setTimeout(() => {
+          setLlamaExpression('normal');
+          if (state.phase === 'SLEEP') return;
+          animateFruitToBasket(() => {
+            if (state.phase === 'SLEEP') return;
+            if (state.basketItems.length >= BASKET_SIZE) {
+              showBasketParty();
+            } else {
+              startNewRound();
+            }
+          });
+        }, 1050);
+      }
+
+      function showBasketParty() {
+        state.phase = 'PARTY';
+        el.partyFruitsGrid.innerHTML = state.basketItems
+          .map(f => `<div class="w-16 h-16 drop-shadow">${f.svg}</div>`)
+          .join('');
+        el.overlayParty.classList.remove('hidden');
+        spawnBurst(fxWidth / 2, fxHeight * 0.35, 50, 'confetti');
+        speak('¡Hurra! Llenaste la canasta.', 0.9);
+      }
+
+      /* -----------------------------------------------------------------
+         12. PUERTA PARENTAL Y PANEL DE CONFIGURACIÓN
+         ----------------------------------------------------------------- */
+      const WORD_NUMS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+
+      function openParentalGate(purpose = 'settings') {
+        state.gatePurpose = purpose;
+        state.isModalOpen = true;
+        clearIdleHint();
+        cancelSpeech();
+
+        const a = 2 + Math.floor(Math.random() * 5); // 2..6
+        const b = 1 + Math.floor(Math.random() * 4); // 1..4
+        state.gateAnswer = a + b;
+
+        el.gateQuestion.textContent = `¿Cuánto es ${WORD_NUMS[a]} más ${WORD_NUMS[b]}?`;
+        el.gateFeedback.textContent = '';
+
+        const distractors = new Set([state.gateAnswer]);
+        while (distractors.size < 4) {
+          const candidate = Math.max(1, state.gateAnswer + (Math.floor(Math.random() * 5) - 2));
+          distractors.add(candidate);
+        }
+        const choices = shuffle(Array.from(distractors));
+
+        el.gateOptions.innerHTML = '';
+        choices.forEach(val => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bg-white hover:bg-[#FFF0CC] border-3 border-[#D9A760] text-[#4A2810] text-3xl font-bold rounded-2xl py-3 shadow-md active:scale-95 transition-transform';
+          btn.textContent = String(val);
+          btn.addEventListener('click', () => {
+            if (val === state.gateAnswer) {
+              el.modalGate.classList.add('hidden');
+              if (state.gatePurpose === 'unlock') {
+                unlockFromSleep();
+              } else {
+                openSettingsModal();
+              }
+            } else {
+              el.gateFeedback.textContent = 'Intenta con otra suma.';
+              setTimeout(() => openParentalGate(state.gatePurpose), 650);
+            }
+          });
+          el.gateOptions.appendChild(btn);
+        });
+
+        el.modalGate.classList.remove('hidden');
+      }
+
+      function closeParentalGate() {
+        el.modalGate.classList.add('hidden');
+        state.isModalOpen = false;
+        scheduleIdleHint();
+      }
+
+      function syncSettingsUI() {
+        document.querySelectorAll('.mode-pill').forEach(btn => {
+          const active = btn.dataset.mode === state.settings.mode;
+          btn.className = `mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all ${
+            active
+              ? 'bg-[#2EB872] border-[#186E42] text-white shadow'
+              : 'bg-white border-[#EBD4AE] text-[#6B3E1E]'
+          }`;
+        });
+
+        document.querySelectorAll('.timer-pill').forEach(btn => {
+          const active = Number(btn.dataset.mins) === state.settings.limitMinutes;
+          btn.className = `timer-pill rounded-xl py-2 font-bold border-2 transition-all ${
+            btn.dataset.mins === '0' ? 'text-xs' : 'text-sm'
+          } ${
+            active
+              ? 'bg-[#FFB800] border-[#B87B00] text-[#4A2810] shadow'
+              : 'bg-white border-[#EBD4AE] text-[#6B3E1E]'
+          }`;
+        });
+
+        el.toggleVoice.checked = state.settings.voice;
+        el.toggleSfx.checked = state.settings.sfx;
+      }
+
+      function openSettingsModal() {
+        state.isModalOpen = true;
+        syncSettingsUI();
+        el.modalSettings.classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        el.modalSettings.classList.add('hidden');
+        state.isModalOpen = false;
+        persistState();
+        updateTimerDisplay();
+        if (state.phase === 'PLAYING' || state.phase === 'DEMO') {
+          renderSyllableVisuals();
+          scheduleIdleHint();
+        }
+      }
+
+      function unlockFromSleep() {
+        el.overlaySleep.classList.add('hidden');
+        el.overlayParty.classList.add('hidden');
+        state.remainingSec = (state.settings.limitMinutes || 15) * 60;
+        state.sleepWarned = false;
+        state.isModalOpen = false;
+        state.activePointerId = null;
+        state.phase = 'DEMO';
+        if (state.basketItems.length >= BASKET_SIZE) {
+          state.basketItems = [];
+          renderBasketHud();
+        }
+        updateTimerDisplay();
+        persistState();
+        setLlamaExpression('normal');
+        startNewRound();
+      }
+
+      /* -----------------------------------------------------------------
+         13. EVENTOS (POINTER EVENTS PARA MÁXIMA COMPATIBILIDAD TÁCTIL)
+         ----------------------------------------------------------------- */
+      function bindEvents() {
+        // Inicio desde la pantalla de bienvenida (desbloquea audio en iOS/Android)
+        el.btnStart.addEventListener('click', () => {
+          AudioEngine.unlock();
+          pickSpanishVoice();
+          AudioEngine.playBeat(2, false);
+          el.overlaySplash.classList.add('hidden');
+
+          if (state.settings.limitMinutes > 0 && state.remainingSec <= 0) {
+            enterSleepScreen();
+            return;
+          }
+          startNewRound();
+        });
+
+        // Cajón peruano: respuesta inmediata en pointerdown + bloqueo de segundo dedo
+        el.btnCajon.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (state.activePointerId !== null) return;
+          state.activePointerId = e.pointerId;
+          handleDrumTap(e);
+        });
+        const releasePointer = (e) => {
+          if (state.activePointerId === e.pointerId) state.activePointerId = null;
+        };
+        el.btnCajon.addEventListener('pointerup', releasePointer);
+        el.btnCajon.addEventListener('pointercancel', releasePointer);
+        window.addEventListener('pointerup', releasePointer);
+        window.addEventListener('pointercancel', releasePointer);
+        window.addEventListener('blur', () => { state.activePointerId = null; });
+
+        // Escuchar de nuevo (botón amarillo y también al tocar la propia fruta)
+        const triggerReplay = () => {
+          if (state.isModalOpen) return;
+          if (state.phase === 'PLAYING' || state.phase === 'DEMO') {
+            AudioEngine.unlock();
+            runSyllableDemo(true);
+          }
+        };
+        el.btnReplay.addEventListener('click', triggerReplay);
+        el.fruitStageBtn.addEventListener('click', triggerReplay);
+
+        // Confirmar en Modo Reto
+        el.btnCheckChallenge.addEventListener('click', () => {
+          AudioEngine.unlock();
+          handleChallengeConfirm();
+        });
+
+        // Continuar tras llenar la canasta
+        el.btnNextBasket.addEventListener('click', () => {
+          if (state.phase !== 'PARTY') return;
+          AudioEngine.unlock();
+          el.overlayParty.classList.add('hidden');
+          state.basketItems = [];
+          state.activePointerId = null;
+          state.phase = 'DEMO';
+          renderBasketHud();
+          startNewRound();
+        });
+
+        // Botones de puerta parental
+        el.btnParentLock.addEventListener('click', () => openParentalGate('settings'));
+        el.btnSplashLock.addEventListener('click', () => openParentalGate('settings'));
+        el.btnSleepUnlock.addEventListener('click', () => openParentalGate('unlock'));
+        el.btnGateClose.addEventListener('click', closeParentalGate);
+
+        // Panel de padres
+        el.btnSettingsClose.addEventListener('click', closeSettingsModal);
+        el.btnSettingsDone.addEventListener('click', closeSettingsModal);
+
+        document.querySelectorAll('.mode-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.mode = btn.dataset.mode;
+            state.currentBeat = 0;
+            syncSettingsUI();
+            persistState();
+          });
+        });
+
+        document.querySelectorAll('.timer-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mins = Number(btn.dataset.mins);
+            state.settings.limitMinutes = mins;
+            state.remainingSec = mins * 60;
+            state.sleepWarned = false;
+            syncSettingsUI();
+            updateTimerDisplay();
+            persistState();
+          });
+        });
+
+        el.toggleVoice.addEventListener('change', () => {
+          state.settings.voice = el.toggleVoice.checked;
+          if (!state.settings.voice) cancelSpeech();
+          persistState();
+        });
+
+        el.toggleSfx.addEventListener('change', () => {
+          state.settings.sfx = el.toggleSfx.checked;
+          persistState();
+        });
+
+        el.btnResetTimer.addEventListener('click', () => {
+          state.remainingSec = state.settings.limitMinutes * 60;
+          state.sleepWarned = false;
+          updateTimerDisplay();
+          persistState();
+          AudioEngine.playBeat(3, true);
+        });
+
+        el.btnTestSleep.addEventListener('click', () => {
+          el.modalSettings.classList.add('hidden');
+          state.isModalOpen = false;
+          enterSleepScreen();
+        });
+
+        // Previene menú contextual por pulsación larga en móviles
+        el.shell.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Redimensionado fluido del canvas de confeti
+        window.addEventListener('resize', resizeFxCanvas);
+      }
+
+      /* -----------------------------------------------------------------
+         14. INICIALIZACIÓN PRINCIPAL
+         ----------------------------------------------------------------- */
+      function initApp() {
+        loadSavedState();
+
+        // Clona el Casero Llama y dos frutas simpáticas en la portada
+        el.splashLlamaSlot.innerHTML = document.getElementById('llama-svg').outerHTML;
+        const lucuma = MARKET_ITEMS.find(x => x.id === 'lucuma');
+        const sandia = MARKET_ITEMS.find(x => x.id === 'sandia');
+        el.splashFruitLeft.innerHTML = lucuma ? lucuma.svg : '';
+        el.splashFruitRight.innerHTML = sandia ? sandia.svg : '';
+
+        renderBasketHud();
+        updateTimerDisplay();
+        bindEvents();
+        resizeFxCanvas();
+        startBlinkCycle();
+        startSessionTicker();
+        requestAnimationFrame(animateLoop);
+      }
+
+      if (document.readyState === 'complete') {
+        initApp();
+      } else {
+        window.addEventListener('load', initApp);
+      }
+    })();
+  </script>
+</body>
+</html>
