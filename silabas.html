@@ -202,15 +202,6 @@
       transition: transform 0.09s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.09s ease;
     }
 
-    .cajon-btn:active, .cajon-btn.drum-hit {
-      transform: translateY(7px) scale(1.03, 0.92);
-      box-shadow:
-        inset 0 4px 0 rgba(255, 240, 210, 0.55),
-        inset 0 -4px 0 rgba(74, 40, 16, 0.35),
-        0 2px 0 #6B3614,
-        0 6px 12px rgba(45, 22, 8, 0.35);
-    }
-
     /* Brillo pulsante suave cuando espera toque */
     @keyframes gentlePulse {
       0%, 100% { box-shadow: inset 0 6px 0 rgba(255,240,210,0.45), inset 0 -8px 0 rgba(74,40,16,0.3), 0 9px 0 #6B3614, 0 0 0 0 rgba(255, 214, 70, 0.75); }
@@ -218,6 +209,17 @@
     }
     .cajon-ready {
       animation: gentlePulse 1.6s ease-in-out infinite;
+    }
+
+    /* Detiene el pulso al presionar para que el efecto de hundimiento sea nítido */
+    .cajon-btn:active, .cajon-btn.drum-hit {
+      animation: none;
+      transform: translateY(7px) scale(1.03, 0.92);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 240, 210, 0.55),
+        inset 0 -4px 0 rgba(74, 40, 16, 0.35),
+        0 2px 0 #6B3614,
+        0 6px 12px rgba(45, 22, 8, 0.35);
     }
 
     /* =====================================================================
@@ -396,12 +398,23 @@
     .zzz-3 { animation: floatZ 2.6s ease-out 1.7s infinite; }
 
     /* Fruta volando hacia la canasta */
-    #flying-fruit {
+    .flying-fruit-ghost {
       position: fixed;
       z-index: 55;
       pointer-events: none;
       transition: transform 0.65s cubic-bezier(0.35, -0.3, 0.45, 1), opacity 0.65s ease;
       transform-origin: center center;
+    }
+
+    /* Adaptación extra para pantallas muy bajas o celulares en horizontal */
+    @media (max-height: 620px) {
+      #btn-cajon { height: 74px; }
+      #llama-wrap { width: 84px; }
+      #fruit-halo-box { width: 120px; height: 110px; }
+      #fruit-svg-slot { width: 104px; height: 104px; }
+      #fruit-plate { width: 124px; }
+      .beat-circle { width: 42px; height: 42px; }
+      .wooden-counter { gap: 0.4rem; padding-top: 0.5rem; }
     }
 
     /* Ajuste para safe area en iPhones con barra inferior */
@@ -494,18 +507,18 @@
         <path d="M22 45 H78 C88 45 94 37 92 28 C90 19 80 16 72 19 C67 8 52 5 42 13 C33 10 22 16 20 26 C11 27 8 45 22 45 Z" fill="#FFFFFF"/>
       </svg>
 
-      <!-- Escena central: Casera Llama + Plato con Fruta -->
+      <!-- Escena central: Casero Llama + Plato con Fruta -->
       <div class="relative flex-1 flex flex-col items-center justify-end px-3 pt-6 pb-1 min-h-0">
 
         <!-- Globo visual de ánimo / bostezo (solo iconos, cero lectura obligatoria) -->
-        <div id="llama-mood-badge" class="hidden absolute top-11 left-6 bg-white/95 border-3 border-[#FFB800] rounded-full px-3 py-1 shadow-lg text-2xl z-20 float-slow" aria-hidden="true">
+        <div id="llama-mood-badge" class="hidden absolute top-11 left-6 bg-white/95 border-[3px] border-[#FFB800] rounded-full px-3 py-1 shadow-lg text-2xl z-20 float-slow" aria-hidden="true">
           🎵
         </div>
 
-        <!-- Fila de la Casera Llama y la Fruta protagonista -->
+        <!-- Fila del Casero Llama y la Fruta protagonista -->
         <div class="relative w-full flex items-end justify-center gap-1 sm:gap-3 z-10 max-h-full">
 
-          <!-- Mascota: Casera Llama (ilustración SVG propia) -->
+          <!-- Mascota: Casero Llama (ilustración SVG propia) -->
           <div id="llama-wrap" class="w-[104px] sm:w-[126px] shrink-0 llama-idle -mb-2 select-none" aria-label="Casero Llama">
             <svg id="llama-svg" viewBox="0 0 140 165" class="w-full h-auto drop-shadow-md">
               <!-- Orejitas -->
@@ -575,12 +588,12 @@
             class="relative flex flex-col items-center justify-end cursor-pointer focus:outline-none mb-1 shrink-0 active:scale-95 transition-transform"
           >
             <!-- Sombra y aura detrás de la fruta -->
-            <div class="relative w-[158px] h-[142px] sm:w-[186px] sm:h-[164px] flex items-center justify-center">
+            <div id="fruit-halo-box" class="relative w-[158px] h-[142px] sm:w-[186px] sm:h-[164px] flex items-center justify-center">
               <div class="absolute inset-2 rounded-full bg-white/50 blur-xl"></div>
               <div id="fruit-svg-slot" class="relative z-10 w-[136px] h-[136px] sm:w-[160px] sm:h-[160px] flex items-center justify-center drop-shadow-lg"></div>
             </div>
             <!-- Platito ovalado de madera -->
-            <div class="w-[152px] sm:w-[178px] h-5 -mt-5 rounded-[100%] bg-[#F3D19E] border-4 border-[#9A5524] shadow-md"></div>
+            <div id="fruit-plate" class="w-[152px] sm:w-[178px] h-5 -mt-5 rounded-[100%] bg-[#F3D19E] border-4 border-[#9A5524] shadow-md"></div>
           </button>
         </div>
       </div>
@@ -655,7 +668,7 @@
           <!-- Derecha: Canasta destino (Modo Guiado) O Botón Check Listo (Modo Reto) -->
           <div class="w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] shrink-0 flex items-center justify-center relative">
             <!-- Canasta animada (visible en Modo Guiado) -->
-            <div id="target-basket" class="w-full h-full flex flex-col items-center justify-center bg-[#FFF8EB]/35 border-3 border-[#F6CFA0] rounded-2xl shadow-inner transition-transform duration-200" aria-hidden="true">
+            <div id="target-basket" class="w-full h-full flex flex-col items-center justify-center bg-[#FFF8EB]/35 border-[3px] border-[#F6CFA0] rounded-2xl shadow-inner transition-transform duration-200" aria-hidden="true">
               <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow" viewBox="0 0 64 64">
                 <path d="M15 28 C15 10, 49 10, 49 28" fill="none" stroke="#8C4A1D" stroke-width="5.5" stroke-linecap="round"/>
                 <path d="M8 29 H56 L50 53 C49.2 55.6 47.2 57 44.5 57 H19.5 C16.8 57 14.8 55.6 14 53 Z" fill="#D99652" stroke="#6B3614" stroke-width="3.5" stroke-linejoin="round"/>
@@ -681,7 +694,7 @@
     </main>
 
     <!-- =================================================================
-         PANTALLA DE INICIO (SPLASH — DESBLOQUEA AUDIO EN UN SOLO TOQUE)
+         PANTALLA DE INICIO (SPLASH — DESBLOQUEA AUDIO Y VOZ EN 1 TOQUE)
          ================================================================= -->
     <div id="overlay-splash" class="absolute inset-0 z-40 flex flex-col items-center justify-between p-6 text-center" style="background: linear-gradient(180deg, #6BCBF4 0%, #BBE8FA 46%, #FFF2CC 100%);">
       <div class="w-full flex justify-end safe-top">
@@ -841,10 +854,10 @@
         <div class="mb-4">
           <label class="block text-sm font-bold text-[#7A4620] mb-1.5">Modo de juego</label>
           <div class="grid grid-cols-2 gap-2">
-            <button data-mode="guided" class="mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all">
+            <button type="button" data-mode="guided" class="mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all">
               🌟 Guiado<br/><span class="text-xs font-medium opacity-80">Con pistas (4 años)</span>
             </button>
-            <button data-mode="challenge" class="mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all">
+            <button type="button" data-mode="challenge" class="mode-pill rounded-2xl py-2.5 px-2 text-sm font-bold border-2 transition-all">
               👂 Reto<br/><span class="text-xs font-medium opacity-80">Cuenta y confirma</span>
             </button>
           </div>
@@ -854,11 +867,11 @@
         <div class="mb-4">
           <label class="block text-sm font-bold text-[#7A4620] mb-1.5">Límite por sesión</label>
           <div class="grid grid-cols-5 gap-1.5">
-            <button data-mins="5" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">5m</button>
-            <button data-mins="10" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">10m</button>
-            <button data-mins="15" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">15m</button>
-            <button data-mins="20" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">20m</button>
-            <button data-mins="0" class="timer-pill rounded-xl py-2 text-xs font-bold border-2">Libre</button>
+            <button type="button" data-mins="5" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">5m</button>
+            <button type="button" data-mins="10" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">10m</button>
+            <button type="button" data-mins="15" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">15m</button>
+            <button type="button" data-mins="20" class="timer-pill rounded-xl py-2 text-sm font-bold border-2">20m</button>
+            <button type="button" data-mins="0" class="timer-pill rounded-xl py-2 text-xs font-bold border-2">Libre</button>
           </div>
         </div>
 
@@ -905,7 +918,7 @@
       'use strict';
 
       /* -----------------------------------------------------------------
-         1. DATOS: FRUTAS Y ALIMENTOS DEL MERCADO PERUANO CON SÍLABAS REALES
+         1. DATOS: 15 ALIMENTOS DEL MERCADO PERUANO CON SÍLABAS REALES
             Todas las ilustraciones están hechas con SVG vectoriales limpios.
          ----------------------------------------------------------------- */
       const MARKET_ITEMS = [
@@ -914,8 +927,6 @@
           name: 'Pan',
           spoken: 'pan',
           syllables: ['PAN'],
-          article: 'un',
-          color: '#E09B4B',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <ellipse cx="60" cy="68" rx="46" ry="31" fill="#E8A44F" stroke="#7A4620" stroke-width="4.5"/>
             <path d="M22 68 Q60 32 98 68" fill="#F4C16D"/>
@@ -933,8 +944,6 @@
           name: 'Piña',
           spoken: 'piña',
           syllables: ['PI', 'ÑA'],
-          article: 'una',
-          color: '#FFB800',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 12 L52 38 L36 22 L45 43 L28 38 L46 50 H74 L92 38 L75 43 L84 22 L68 38 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
             <ellipse cx="60" cy="76" rx="31" ry="34" fill="#FFC426" stroke="#8C5800" stroke-width="4.5"/>
@@ -950,8 +959,6 @@
           name: 'Uva',
           spoken: 'uva',
           syllables: ['U', 'VA'],
-          article: 'una',
-          color: '#8B46C6',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 28 C60 15 68 10 74 12" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M58 26 C44 12 24 22 34 38 C46 38 56 33 58 26 Z" fill="#32BD72" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
@@ -972,8 +979,6 @@
           name: 'Mango',
           spoken: 'mango',
           syllables: ['MAN', 'GO'],
-          article: 'un',
-          color: '#FF914D',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <defs>
               <linearGradient id="gMango" x1="0" y1="0" x2="1" y2="1">
@@ -996,8 +1001,6 @@
           name: 'Pera',
           spoken: 'pera',
           syllables: ['PE', 'RA'],
-          article: 'una',
-          color: '#A5D63E',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 22 C60 12 67 8 72 9" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M62 20 C78 8 95 16 90 29 C77 32 68 27 62 20 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5" stroke-linejoin="round"/>
@@ -1013,8 +1016,6 @@
           name: 'Fresa',
           spoken: 'fresa',
           syllables: ['FRE', 'SA'],
-          article: 'una',
-          color: '#F24452',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 26 C40 20 26 42 30 62 C34 86 50 104 60 108 C70 104 86 86 90 62 C94 42 80 20 60 26 Z" fill="#FF4B5C" stroke="#8F1D29" stroke-width="4.5"/>
             <path d="M60 14 L52 28 L33 22 L42 38 L29 44 L48 40 L60 46 L72 40 L91 44 L78 38 L87 22 L68 28 Z" fill="#2EB872" stroke="#186E42" stroke-width="3" stroke-linejoin="round"/>
@@ -1033,8 +1034,6 @@
           name: 'Limón',
           spoken: 'limón',
           syllables: ['LI', 'MÓN'],
-          article: 'un',
-          color: '#32C766',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M58 24 C59 14 66 10 70 11" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M60 22 C74 10 92 18 86 31 C75 34 66 28 60 22 Z" fill="#1F9E50" stroke="#0F5C2C" stroke-width="3.2"/>
@@ -1050,8 +1049,6 @@
           name: 'Papaya',
           spoken: 'papaya',
           syllables: ['PA', 'PA', 'YA'],
-          article: 'una',
-          color: '#FF7E36',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M59 18 C60 11 64 8 68 9" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M60 18 C82 18 98 44 92 74 C86 102 68 110 56 108 C42 106 24 88 26 62 C28 38 40 18 60 18 Z" fill="#FFA824" stroke="#7A4620" stroke-width="4.5"/>
@@ -1069,8 +1066,6 @@
           name: 'Plátano',
           spoken: 'plátano',
           syllables: ['PLÁ', 'TA', 'NO'],
-          article: 'un',
-          color: '#FFE03D',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M35 19 L44 26" stroke="#6B3614" stroke-width="7" stroke-linecap="round"/>
             <path d="M40 24 C30 56 36 86 68 96 C84 101 98 96 102 88 C104 84 101 78 96 77 C72 78 58 64 54 34 C53 26 46 20 40 24 Z" fill="#FFE03D" stroke="#8C6700" stroke-width="4.5" stroke-linejoin="round"/>
@@ -1085,15 +1080,10 @@
           name: 'Lúcuma',
           spoken: 'lúcuma',
           syllables: ['LÚ', 'CU', 'MA'],
-          article: 'una',
-          color: '#F09B29',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
-            <!-- Fruta verde-oliva exterior de la lúcuma peruana -->
             <ellipse cx="60" cy="64" rx="40" ry="38" fill="#6E822B" stroke="#394712" stroke-width="4.5"/>
-            <!-- Interior dorado-anaranjado cremoso -->
             <path d="M60 28 C82 28 96 44 96 64 C96 84 82 98 60 98 C38 98 28 84 28 64 C28 44 38 28 60 28 Z" fill="#F7A72B"/>
             <ellipse cx="60" cy="64" rx="28" ry="26" fill="#FFC947"/>
-            <!-- Semilla brillante chocolate clásica -->
             <ellipse cx="60" cy="66" rx="15" ry="17" fill="#593218" stroke="#361C0A" stroke-width="3"/>
             <ellipse cx="55" cy="59" rx="4" ry="7" transform="rotate(-18 55 59)" fill="#A86E44" opacity="0.7"/>
             <circle cx="55" cy="66" r="2.6" fill="#FFF8EB"/><circle cx="65" cy="66" r="2.6" fill="#FFF8EB"/>
@@ -1105,8 +1095,6 @@
           name: 'Sandía',
           spoken: 'sandía',
           syllables: ['SAN', 'DÍ', 'A'],
-          article: 'una',
-          color: '#FF4B5C',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M12 50 A48 48 0 0 0 108 50 Z" fill="#299E54" stroke="#145E2E" stroke-width="4.5" stroke-linejoin="round"/>
             <path d="M20 50 A40 40 0 0 0 100 50 Z" fill="#FFF6DE"/>
@@ -1123,8 +1111,6 @@
           name: 'Naranja',
           spoken: 'naranja',
           syllables: ['NA', 'RAN', 'JA'],
-          article: 'una',
-          color: '#FF8C1A',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 22 C60 12 67 8 71 9" fill="none" stroke="#6B3614" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M60 22 C44 10 26 18 33 32 C46 34 55 29 60 22 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.5"/>
@@ -1141,8 +1127,6 @@
           name: 'Mandarina',
           spoken: 'mandarina',
           syllables: ['MAN', 'DA', 'RI', 'NA'],
-          article: 'una',
-          color: '#FF701C',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 28 C44 14 26 20 32 34 C44 37 54 33 60 28 Z" fill="#2EB872" stroke="#186E42" stroke-width="3.2"/>
             <path d="M60 28 C76 14 94 20 88 34 C76 37 66 33 60 28 Z" fill="#32D17E" stroke="#186E42" stroke-width="3.2"/>
@@ -1158,12 +1142,9 @@
           name: 'Chirimoya',
           spoken: 'chirimoya',
           syllables: ['CHI', 'RI', 'MO', 'YA'],
-          article: 'una',
-          color: '#73C47C',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 20 C60 12 66 9 71 10" fill="none" stroke="#5A391E" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M60 22 C86 22 98 46 92 74 C86 96 70 108 60 108 C50 108 34 96 28 74 C22 46 34 22 60 22 Z" fill="#82CF84" stroke="#2D6E33" stroke-width="4.5"/>
-            <!-- Escamas clásicas suaves de la chirimoya -->
             <g fill="none" stroke="#3D8C43" stroke-width="3" stroke-linecap="round" opacity="0.72">
               <path d="M36 44 Q46 52 56 44"/><path d="M64 44 Q74 52 84 44"/>
               <path d="M46 34 Q60 44 74 34"/>
@@ -1180,8 +1161,6 @@
           name: 'Maracuyá',
           spoken: 'maracuyá',
           syllables: ['MA', 'RA', 'CU', 'YÁ'],
-          article: 'un',
-          color: '#FFD21F',
           svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
             <path d="M60 22 C60 12 72 8 78 14 C82 18 76 23 72 19" fill="none" stroke="#3E7A2C" stroke-width="4" stroke-linecap="round"/>
             <circle cx="60" cy="64" r="38" fill="#FFD92E" stroke="#9A6D00" stroke-width="4.5"/>
@@ -1197,9 +1176,18 @@
       // Secuencia amable para la primera canasta (1 → 2 → 3 → 2 → 3 sílabas)
       const FIRST_BASKET_ORDER = ['pan', 'pina', 'papaya', 'uva', 'lucuma'];
 
+      // Evita IDs duplicados de <linearGradient> en Safari/WebKit al clonar el mango
+      let svgUidCounter = 0;
+      function getFruitSvg(fruit) {
+        if (!fruit || !fruit.svg) return '';
+        if (!fruit.svg.includes('gMango')) return fruit.svg;
+        const uniqueId = `gMango_${++svgUidCounter}`;
+        return fruit.svg.replaceAll('gMango', uniqueId);
+      }
+
       /* -----------------------------------------------------------------
          2. MOTOR DE SONIDO: TONE.JS + RESPALDO NATIVO WEB AUDIO API
-            Garantiza respuesta instantánea incluso sin conexión a CDN.
+            Incluye desbloqueo silencioso para iOS Safari / Android Chrome.
          ----------------------------------------------------------------- */
       const PENTATONIC = ['C5', 'D5', 'E5', 'G5', 'A5'];
       const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0];
@@ -1207,6 +1195,7 @@
       const AudioEngine = {
         ready: false,
         useTone: false,
+        unlockedSilent: false,
         nativeCtx: null,
         cajonLow: null,
         cajonSnap: null,
@@ -1215,7 +1204,9 @@
         unlock() {
           try {
             if (window.Tone && typeof window.Tone.start === 'function') {
-              window.Tone.start().catch(() => {});
+              if (window.Tone.context && window.Tone.context.state !== 'running') {
+                window.Tone.start().catch(() => {});
+              }
               if (!this.cajonLow) {
                 this.cajonLow = new window.Tone.MembraneSynth({
                   pitchDecay: 0.04,
@@ -1243,7 +1234,7 @@
             this.useTone = false;
           }
 
-          // Prepara también Web Audio API nativo como respaldo infalible
+          // Web Audio API nativo como respaldo inmediato y desbloqueo de hardware móvil
           try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
@@ -1251,10 +1242,16 @@
               if (this.nativeCtx.state === 'suspended') {
                 this.nativeCtx.resume().catch(() => {});
               }
+              if (!this.unlockedSilent && this.nativeCtx.createBuffer) {
+                const buf = this.nativeCtx.createBuffer(1, 1, 22050);
+                const src = this.nativeCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(this.nativeCtx.destination);
+                src.start(0);
+                this.unlockedSilent = true;
+              }
             }
-          } catch (_err) {
-            // Silencioso si el navegador no soporta audio
-          }
+          } catch (_err) {}
           this.ready = true;
         },
 
@@ -1264,7 +1261,7 @@
 
           const noteIdx = Math.min(Math.max(stepIndex, 0), PENTATONIC.length - 1);
 
-          if (this.useTone && window.Tone && window.Tone.context.state === 'running') {
+          if (this.useTone && window.Tone && window.Tone.context && window.Tone.context.state === 'running') {
             try {
               const now = window.Tone.now();
               this.cajonLow.triggerAttackRelease(isDemo ? 'A2' : 'G2', '16n', now);
@@ -1284,7 +1281,7 @@
           const notes = ['C5', 'E5', 'G5', 'C6'];
           const freqs = [523.25, 659.25, 783.99, 1046.5];
 
-          if (this.useTone && window.Tone && window.Tone.context.state === 'running') {
+          if (this.useTone && window.Tone && window.Tone.context && window.Tone.context.state === 'running') {
             try {
               const now = window.Tone.now();
               notes.forEach((n, i) => this.marimba.triggerAttackRelease(n, '8n', now + i * 0.095));
@@ -1299,7 +1296,7 @@
         playGentleOops() {
           if (!state.settings.sfx) return;
           if (!this.ready) this.unlock();
-          if (this.useTone && window.Tone && window.Tone.context.state === 'running') {
+          if (this.useTone && window.Tone && window.Tone.context && window.Tone.context.state === 'running') {
             try {
               const now = window.Tone.now();
               this.marimba.triggerAttackRelease('E4', '16n', now);
@@ -1313,6 +1310,7 @@
 
         playSleepChime() {
           if (!state.settings.sfx) return;
+          if (!this.ready) this.unlock();
           const freqs = [523.25, 440, 349.23];
           freqs.forEach((f, i) => {
             setTimeout(() => this._nativeTone(f, 0.45, 'sine', 0.14), i * 240);
@@ -1323,6 +1321,9 @@
           try {
             if (!this.nativeCtx) return;
             const ctx = this.nativeCtx;
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = type;
@@ -1339,20 +1340,55 @@
       };
 
       /* -----------------------------------------------------------------
-         3. VOZ HABLADA OPCIONAL (SOLO FRASES COMPLETAS NATURALES)
-            Nunca bloquea el juego si el navegador no tiene voz española.
+         3. MOTOR DE VOZ HABLADA ROBUSTO PARA CELULARES (iOS / ANDROID)
+            - Se desbloquea de forma síncrona dentro del toque ¡JUGAR!.
+            - Prioriza voces locales (localService) para evitar demoras de red.
+            - Conserva referencia fuerte a la utterance para evitar el bug de GC.
+            - Espera finalización real (onend) + respaldo seguro para evitar
+              que una frase se sobreponga con la siguiente fruta.
          ----------------------------------------------------------------- */
       let spanishVoice = null;
+      let speechSeq = 0;
+      let activeUtterance = null;
+      let speechStartTimer = null;
+      let speechEndTimer = null;
+      let speechQueueTimer = null;
+
+      function clearSpeechTimers() {
+        if (speechStartTimer) { clearTimeout(speechStartTimer); speechStartTimer = null; }
+        if (speechEndTimer) { clearTimeout(speechEndTimer); speechEndTimer = null; }
+        if (speechQueueTimer) { clearTimeout(speechQueueTimer); speechQueueTimer = null; }
+      }
+
       function pickSpanishVoice() {
         try {
-          if (!('speechSynthesis' in window)) return;
+          if (!('speechSynthesis' in window)) return null;
           const voices = window.speechSynthesis.getVoices() || [];
-          spanishVoice =
-            voices.find(v => /es-PE/i.test(v.lang)) ||
-            voices.find(v => /es-419|es-MX|es-CO|es-CL|es-AR/i.test(v.lang)) ||
-            voices.find(v => /^es/i.test(v.lang)) ||
-            null;
-        } catch (_err) {}
+          if (voices.length === 0) return spanishVoice;
+
+          const scoreVoice = (v) => {
+            const lang = (v.lang || '').toLowerCase();
+            if (!lang.startsWith('es')) return -1;
+            let s = 0;
+            // Prioridad alta a voces instaladas en el teléfono para respuesta inmediata
+            if (v.localService) s += 50;
+            if (lang === 'es-pe') s += 30;
+            else if (lang === 'es-419' || lang === 'es-us' || lang === 'es-mx') s += 20;
+            else if (lang === 'es-co' || lang === 'es-cl' || lang === 'es-ar') s += 15;
+            else if (lang === 'es-es') s += 10;
+            return s;
+          };
+
+          const ranked = voices
+            .map(v => ({ v, s: scoreVoice(v) }))
+            .filter(x => x.s >= 0)
+            .sort((a, b) => b.s - a.s);
+
+          spanishVoice = ranked.length > 0 ? ranked[0].v : null;
+          return spanishVoice;
+        } catch (_err) {
+          return null;
+        }
       }
 
       if ('speechSynthesis' in window) {
@@ -1362,28 +1398,133 @@
         } catch (_err) {}
       }
 
-      function speak(text, rate = 0.88) {
-        if (!state.settings.voice || !('speechSynthesis' in window)) return;
+      function cancelSpeech() {
+        speechSeq++;
+        clearSpeechTimers();
+        activeUtterance = null;
         try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = spanishVoice ? spanishVoice.lang : 'es-PE';
-          if (spanishVoice) u.voice = spanishVoice;
-          u.rate = rate;
-          u.pitch = 1.12;
-          u.volume = 0.95;
-          window.speechSynthesis.speak(u);
+          if ('speechSynthesis' in window) {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+          }
         } catch (_err) {}
       }
 
-      function cancelSpeech() {
+      function speakAsync(text, options = {}) {
+        const {
+          rate = 0.88,
+          pitch = 1.1,
+          immediate = false,
+          onStart = null,
+          onDone = null,
+          startTimeoutMs = 900,
+          maxDurationMs = null
+        } = options;
+
+        const mySeq = ++speechSeq;
+        clearSpeechTimers();
+
+        let started = false;
+        let done = false;
+
+        const triggerStart = () => {
+          if (started || mySeq !== speechSeq) return;
+          started = true;
+          if (speechStartTimer) { clearTimeout(speechStartTimer); speechStartTimer = null; }
+          if (typeof onStart === 'function') onStart();
+        };
+
+        const finish = () => {
+          if (done || mySeq !== speechSeq) return;
+          done = true;
+          clearSpeechTimers();
+          activeUtterance = null;
+          if (typeof onDone === 'function') onDone();
+        };
+
+        if (!state.settings.voice || !('speechSynthesis' in window) || !text) {
+          speechStartTimer = setTimeout(triggerStart, 20);
+          speechEndTimer = setTimeout(finish, immediate ? 160 : 120);
+          return;
+        }
+
+        const runSpeak = () => {
+          if (mySeq !== speechSeq) return;
+          try {
+            const synth = window.speechSynthesis;
+            if (synth.paused) {
+              try { synth.resume(); } catch (_err) {}
+            }
+            if (!spanishVoice) pickSpanishVoice();
+
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = spanishVoice ? spanishVoice.lang : 'es-PE';
+            if (spanishVoice) u.voice = spanishVoice;
+            u.rate = rate;
+            u.pitch = pitch;
+            u.volume = 1;
+
+            // Referencia fuerte contra recolección de basura prematura en móvil
+            activeUtterance = u;
+
+            const safeMaxMs = maxDurationMs ||
+              Math.max(2600, Math.round((text.length * 115) / Math.max(0.65, rate)) + 1000);
+
+            u.onstart = () => {
+              if (mySeq !== speechSeq) return;
+              triggerStart();
+              if (speechEndTimer) clearTimeout(speechEndTimer);
+              speechEndTimer = setTimeout(finish, safeMaxMs);
+            };
+
+            u.onend = () => {
+              if (mySeq !== speechSeq) return;
+              finish();
+            };
+
+            u.onerror = () => {
+              if (mySeq !== speechSeq) return;
+              triggerStart();
+              finish();
+            };
+
+            // Respaldo si el navegador móvil no dispara onstart
+            speechStartTimer = setTimeout(() => {
+              if (mySeq !== speechSeq || started) return;
+              triggerStart();
+              if (speechEndTimer) clearTimeout(speechEndTimer);
+              speechEndTimer = setTimeout(finish, Math.max(1000, Math.round(text.length * 95)));
+            }, startTimeoutMs);
+
+            synth.speak(u);
+          } catch (_err) {
+            triggerStart();
+            finish();
+          }
+        };
+
+        // Primer toque: invocación síncrona obligatoria dentro del evento click en iOS/Android
+        if (immediate) {
+          runSpeak();
+          return;
+        }
+
         try {
-          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          const synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+            // Pausa corta tras cancel() para evitar que Chrome Android/Safari descarten la nueva voz
+            speechQueueTimer = setTimeout(runSpeak, 95);
+            return;
+          }
         } catch (_err) {}
+
+        runSpeak();
       }
 
       /* -----------------------------------------------------------------
-         4. ESTADO GLOBAL Y PERSISTENCIA SEGURA EN LOCALSTORAGE
+         4. ESTADO GLOBAL Y PERSISTENCIA DIARIA EN LOCALSTORAGE
          ----------------------------------------------------------------- */
       const STORAGE_KEY = 'mercado_silabas_v1';
       const BASKET_SIZE = 5;
@@ -1396,10 +1537,11 @@
       };
 
       const state = {
-        phase: 'SPLASH',       // 'SPLASH' | 'DEMO' | 'PLAYING' | 'CELEBRATING' | 'PARTY' | 'SLEEP'
+        phase: 'SPLASH',       // 'SPLASH' | 'OPENING' | 'DEMO' | 'PLAYING' | 'RETRYING' | 'CELEBRATING' | 'PARTY' | 'SLEEP'
         settings: { ...defaultSettings },
         remainingSec: defaultSettings.limitMinutes * 60,
         totalPacked: 0,
+        dateKey: '',
         basketItems: [],
         deck: [],
         currentFruit: null,
@@ -1409,14 +1551,23 @@
         lastTapMs: 0,
         activePointerId: null,
         idleTimerId: null,
+        gateRetryTimerId: null,
         isModalOpen: false,
+        resumeAction: null,    // 'newRound' | 'replayDemo' | 'party' | 'opening' | null
         timerIntervalId: null,
         gateAnswer: 0,
         gatePurpose: 'settings', // 'settings' | 'unlock'
         sleepWarned: false
       };
 
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
       function loadSavedState() {
+        const today = getTodayKey();
+        state.dateKey = today;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
@@ -1424,22 +1575,31 @@
           if (parsed && parsed.settings) {
             state.settings = { ...defaultSettings, ...parsed.settings };
           }
-          if (typeof parsed.remainingSec === 'number' && parsed.remainingSec >= 0) {
-            state.remainingSec = parsed.remainingSec;
+          // Si cambió de día, reinicia el tiempo y el conteo diario automáticamente
+          if (parsed && parsed.dateKey === today) {
+            if (typeof parsed.remainingSec === 'number' && parsed.remainingSec >= 0) {
+              state.remainingSec = parsed.remainingSec;
+            } else {
+              state.remainingSec = state.settings.limitMinutes * 60;
+            }
+            if (typeof parsed.totalPacked === 'number' && parsed.totalPacked >= 0) {
+              state.totalPacked = parsed.totalPacked;
+            }
           } else {
             state.remainingSec = state.settings.limitMinutes * 60;
-          }
-          if (typeof parsed.totalPacked === 'number' && parsed.totalPacked >= 0) {
-            state.totalPacked = parsed.totalPacked;
+            state.totalPacked = 0;
+            persistState();
           }
         } catch (_err) {
-          // Navegación privada o WebView restringido: continúa en memoria
+          state.remainingSec = state.settings.limitMinutes * 60;
+          state.totalPacked = 0;
         }
       }
 
       function persistState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            dateKey: state.dateKey || getTodayKey(),
             settings: state.settings,
             remainingSec: state.remainingSec,
             totalPacked: state.totalPacked
@@ -1501,12 +1661,13 @@
       };
 
       /* -----------------------------------------------------------------
-         6. CANVAS RESPONSIVO DE CONFETI Y CHISPAS
+         6. CANVAS RESPONSIVO DE CONFETI Y CHISPAS (SOLO CORRE SI HAY PARTÍCULAS)
          ----------------------------------------------------------------- */
       const fxCtx = el.canvas.getContext('2d');
       let particles = [];
       let fxWidth = 0;
       let fxHeight = 0;
+      let fxRafId = null;
 
       function resizeFxCanvas() {
         const rect = el.shell.getBoundingClientRect();
@@ -1516,6 +1677,11 @@
         el.canvas.width = Math.round(fxWidth * dpr);
         el.canvas.height = Math.round(fxHeight * dpr);
         fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function ensureFxLoop() {
+        if (fxRafId !== null) return;
+        fxRafId = requestAnimationFrame(renderFxFrame);
       }
 
       function spawnBurst(x, y, count = 18, mode = 'spark') {
@@ -1537,6 +1703,7 @@
             shape: mode === 'confetti' ? (i % 2 === 0 ? 'rect' : 'circle') : 'star'
           });
         }
+        ensureFxLoop();
       }
 
       function drawStar(ctx, x, y, r) {
@@ -1552,46 +1719,47 @@
         ctx.fill();
       }
 
-      function animateLoop() {
-        if (particles.length > 0) {
-          fxCtx.clearRect(0, 0, fxWidth, fxHeight);
-          for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += p.gravity;
-            p.rot += p.vr;
-            p.life -= p.decay;
+      function renderFxFrame() {
+        fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.rot += p.vr;
+          p.life -= p.decay;
 
-            if (p.life <= 0) {
-              particles.splice(i, 1);
-              continue;
-            }
-            fxCtx.save();
-            fxCtx.globalAlpha = Math.max(0, p.life);
-            fxCtx.translate(p.x, p.y);
-            fxCtx.rotate(p.rot);
-            fxCtx.fillStyle = p.color;
-
-            if (p.shape === 'rect') {
-              fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
-            } else if (p.shape === 'star') {
-              drawStar(fxCtx, 0, 0, p.size);
-            } else {
-              fxCtx.beginPath();
-              fxCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
-              fxCtx.fill();
-            }
-            fxCtx.restore();
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
           }
-        } else {
-          fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.fillStyle = p.color;
+
+          if (p.shape === 'rect') {
+            fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else if (p.shape === 'star') {
+            drawStar(fxCtx, 0, 0, p.size);
+          } else {
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
         }
-        requestAnimationFrame(animateLoop);
+
+        if (particles.length > 0) {
+          fxRafId = requestAnimationFrame(renderFxFrame);
+        } else {
+          fxRafId = null;
+        }
       }
 
       /* -----------------------------------------------------------------
-         7. EXPRESIONES Y PARPADEO DE LA CASERA LLAMA
+         7. EXPRESIONES Y PARPADEO DEL CASERO LLAMA
          ----------------------------------------------------------------- */
       function setLlamaExpression(kind) {
         if (kind === 'blink' || kind === 'sleepy') {
@@ -1626,7 +1794,7 @@
 
       function startBlinkCycle() {
         setInterval(() => {
-          if (state.phase === 'SLEEP' || state.phase === 'CELEBRATING') return;
+          if (state.phase === 'SLEEP' || state.phase === 'CELEBRATING' || state.phase === 'OPENING') return;
           setLlamaExpression('blink');
           setTimeout(() => {
             if (state.phase !== 'SLEEP') setLlamaExpression('normal');
@@ -1654,10 +1822,9 @@
             state.deck = [...first, ...rest];
           } else {
             state.deck = shuffle(MARKET_ITEMS);
-            // Evitar que salga la misma fruta dos veces seguidas
             if (state.currentFruit && state.deck[0].id === state.currentFruit.id) {
-              const last = state.deck.shift();
-              state.deck.push(last);
+              const first = state.deck.shift();
+              state.deck.push(first);
             }
           }
         }
@@ -1708,7 +1875,6 @@
             el.sylWordRow.appendChild(pill);
           });
         } else {
-          // En Modo Reto mostramos el nombre completo sin separar para estimular el oído
           const title = document.createElement('span');
           title.className = 'syl-pill text-xl sm:text-2xl px-5';
           title.textContent = fruit.name.toUpperCase();
@@ -1821,6 +1987,11 @@
         }
       }
 
+      function clearFlyingGhosts() {
+        document.querySelectorAll('.flying-fruit-ghost').forEach(node => node.remove());
+        el.fruitSvgSlot.style.visibility = 'visible';
+      }
+
       /* -----------------------------------------------------------------
          10. CONTADOR DE SESIÓN Y PANTALLA DE DESPEDIDA
          ----------------------------------------------------------------- */
@@ -1828,6 +1999,7 @@
         if (state.timerIntervalId) clearInterval(state.timerIntervalId);
         state.timerIntervalId = setInterval(() => {
           if (
+            document.hidden ||
             state.settings.limitMinutes === 0 ||
             state.phase === 'SPLASH' ||
             state.phase === 'SLEEP' ||
@@ -1849,6 +2021,7 @@
       function enterSleepScreen() {
         state.roundToken++;
         clearIdleHint();
+        clearFlyingGhosts();
         cancelSpeech();
         state.phase = 'SLEEP';
         el.overlayParty.classList.add('hidden');
@@ -1857,25 +2030,30 @@
         el.sleepSummaryPill.textContent = `Hoy guardaste ${label} en la canasta`;
         el.overlaySleep.classList.remove('hidden');
         AudioEngine.playSleepChime();
-        speak('Casero Llama ya se fue a dormir. ¡Vamos a jugar fuera del celular!', 0.85);
+        speakAsync('Casero Llama ya se fue a dormir. ¡Vamos a jugar fuera del celular!', {
+          rate: 0.85,
+          maxDurationMs: 5200
+        });
       }
 
       /* -----------------------------------------------------------------
          11. CICLO DE RONDAS: DEMO RÍTMICA → TOQUES DEL NIÑO → CELEBRACIÓN
+             Secuenciado sin solapamientos de voz ni carreras entre timers.
          ----------------------------------------------------------------- */
       function startNewRound() {
-        if (state.phase === 'SLEEP') return;
+        if (state.phase === 'SLEEP' || state.isModalOpen) return;
         const myRoundToken = ++state.roundToken;
         state.phase = 'DEMO';
         state.canInterruptDemo = false;
         state.activePointerId = null;
         clearIdleHint();
+        clearFlyingGhosts();
 
         state.currentFruit = nextFruitFromDeck();
         state.currentBeat = 0;
 
         el.fruitSvgSlot.classList.remove('fruit-enter', 'fruit-beat', 'fruit-joy');
-        el.fruitSvgSlot.innerHTML = state.currentFruit.svg;
+        el.fruitSvgSlot.innerHTML = getFruitSvg(state.currentFruit);
         el.fruitSvgSlot.style.opacity = '1';
         el.fruitSvgSlot.style.visibility = 'visible';
         void el.fruitSvgSlot.offsetWidth;
@@ -1885,54 +2063,68 @@
         el.btnCajon.classList.remove('cajon-ready');
 
         setTimeout(() => {
-          if (state.roundToken !== myRoundToken) return;
+          if (state.roundToken !== myRoundToken || state.isModalOpen || state.phase === 'SLEEP') return;
           runSyllableDemo(false);
         }, 380);
       }
 
       function runSyllableDemo(isReplay) {
-        if (!state.currentFruit || state.phase === 'SLEEP' || state.phase === 'PARTY') return;
+        if (!state.currentFruit || state.phase === 'SLEEP' || state.phase === 'PARTY' || state.isModalOpen) return;
         const myToken = ++state.roundToken;
         state.phase = 'DEMO';
         state.canInterruptDemo = false;
         state.currentBeat = 0;
         clearIdleHint();
+        clearFlyingGhosts();
 
-        // Restaura visualmente el estado inicial antes de la demostración
         renderSyllableVisuals();
         el.btnCajon.classList.remove('cajon-ready');
 
         const fruit = state.currentFruit;
         hopLlama('🎵');
-        speak(fruit.spoken, 0.8);
 
         // Permite que el niño interrumpa suavemente tras los primeros 380ms
         setTimeout(() => {
-          if (state.roundToken === myToken) state.canInterruptDemo = true;
+          if (state.roundToken === myToken && !state.isModalOpen) {
+            state.canInterruptDemo = true;
+          }
         }, 380);
 
         const beatGap = 540;
-        const startDelay = isReplay ? 260 : 480;
+        let beatsStarted = false;
 
-        fruit.syllables.forEach((_syl, idx) => {
+        const startBeats = () => {
+          if (beatsStarted || state.roundToken !== myToken || state.isModalOpen || state.phase !== 'DEMO') return;
+          beatsStarted = true;
+          const leadDelay = isReplay ? 80 : 120;
+
+          fruit.syllables.forEach((_syl, idx) => {
+            setTimeout(() => {
+              if (state.roundToken !== myToken || state.isModalOpen || state.phase !== 'DEMO') return;
+              AudioEngine.playBeat(idx, true);
+              pulseFruit();
+              if (state.settings.mode === 'guided') {
+                highlightCircle(idx, 'demo-lit');
+              }
+            }, leadDelay + idx * beatGap);
+          });
+
+          // Al terminar los golpes de demo, cede el turno al niño
           setTimeout(() => {
-            if (state.roundToken !== myToken) return;
-            AudioEngine.playBeat(idx, true);
-            pulseFruit();
-            if (state.settings.mode === 'guided') {
-              highlightCircle(idx, 'demo-lit');
-            }
-          }, startDelay + idx * beatGap);
-        });
+            if (state.roundToken !== myToken || state.isModalOpen || state.phase !== 'DEMO') return;
+            clearDemoHighlights();
+            state.phase = 'PLAYING';
+            el.btnCajon.classList.add('cajon-ready');
+            scheduleIdleHint();
+          }, leadDelay + fruit.syllables.length * beatGap + 260);
+        };
 
-        // Al terminar la demo, pasa al turno del niño
-        setTimeout(() => {
-          if (state.roundToken !== myToken) return;
-          clearDemoHighlights();
-          state.phase = 'PLAYING';
-          el.btnCajon.classList.add('cajon-ready');
-          scheduleIdleHint();
-        }, startDelay + fruit.syllables.length * beatGap + 260);
+        // Sincroniza los golpes del cajón con el inicio real de la voz en celulares
+        speakAsync(fruit.spoken, {
+          rate: 0.82,
+          startTimeoutMs: state.settings.voice ? 520 : 80,
+          onStart: startBeats
+        });
       }
 
       function pulseFruit() {
@@ -1964,7 +2156,14 @@
 
       function handleDrumTap(e) {
         if (state.isModalOpen) return;
-        if (state.phase === 'SPLASH' || state.phase === 'CELEBRATING' || state.phase === 'PARTY' || state.phase === 'SLEEP') {
+        if (
+          state.phase === 'SPLASH' ||
+          state.phase === 'OPENING' ||
+          state.phase === 'RETRYING' ||
+          state.phase === 'CELEBRATING' ||
+          state.phase === 'PARTY' ||
+          state.phase === 'SLEEP'
+        ) {
           return;
         }
         if (state.phase === 'DEMO' && !state.canInterruptDemo) return;
@@ -2007,19 +2206,23 @@
           if (state.currentBeat === targetCount) {
             state.phase = 'CELEBRATING';
             el.btnCajon.classList.remove('cajon-ready');
-            setTimeout(celebrateAndPackFruit, 340);
+            const token = state.roundToken;
+            setTimeout(() => {
+              if (state.roundToken === token && !state.isModalOpen && state.phase === 'CELEBRATING') {
+                celebrateAndPackFruit();
+              }
+            }, 340);
           } else {
             scheduleIdleHint();
           }
         } else {
-          // Modo Reto: permite hasta 6 golpes para evaluar sin bloquear premature
+          // Modo Reto: permite hasta 6 golpes para evaluar sin bloquear prematuramente
           if (state.currentBeat >= 6) {
             AudioEngine.playGentleOops();
             return;
           }
-          const idx = state.currentBeat;
           state.currentBeat++;
-          AudioEngine.playBeat(idx, false);
+          AudioEngine.playBeat(state.currentBeat - 1, false);
           triggerDrumEffects();
           pulseFruit();
           renderSyllableVisuals();
@@ -2028,7 +2231,7 @@
       }
 
       function handleChallengeConfirm() {
-        if (state.phase !== 'PLAYING' || !state.currentFruit || state.currentBeat === 0) return;
+        if (state.phase !== 'PLAYING' || !state.currentFruit || state.currentBeat === 0 || state.isModalOpen) return;
         clearIdleHint();
 
         if (state.currentBeat === state.currentFruit.syllables.length) {
@@ -2036,30 +2239,43 @@
           el.btnCajon.classList.remove('cajon-ready');
           celebrateAndPackFruit();
         } else {
-          // Sin castigos ni cruces rojas: rebote dulce y volver a escuchar
+          // Sin castigos ni cruces rojas: limpia los círculos al instante, anima y repite
+          const myToken = ++state.roundToken;
+          state.phase = 'RETRYING';
+          state.currentBeat = 0;
+          el.btnCajon.classList.remove('cajon-ready');
+          renderSyllableVisuals();
+
           AudioEngine.playGentleOops();
           hopLlama('👂');
-          speak(`Casi. Escuchemos otra vez: ${state.currentFruit.spoken}`, 0.85);
-          state.currentBeat = 0;
-          setTimeout(() => {
-            if (state.phase === 'PLAYING') runSyllableDemo(true);
-          }, 1100);
+
+          speakAsync(`Casi. Escuchemos otra vez: ${state.currentFruit.spoken}`, {
+            rate: 0.85,
+            onDone: () => {
+              setTimeout(() => {
+                if (state.roundToken === myToken && !state.isModalOpen && state.phase === 'RETRYING') {
+                  runSyllableDemo(true);
+                }
+              }, 260);
+            }
+          });
         }
       }
 
-      function animateFruitToBasket(onDone) {
+      function animateFruitToBasket(token, onDone) {
+        if (state.roundToken !== token || state.isModalOpen || state.phase === 'SLEEP') return;
         const fruit = state.currentFruit;
         const srcRect = el.fruitSvgSlot.getBoundingClientRect();
         const dstEl = state.settings.mode === 'challenge' ? el.hudBasketDots : el.targetBasket;
         const dstRect = dstEl.getBoundingClientRect();
 
         const ghost = document.createElement('div');
-        ghost.id = 'flying-fruit';
+        ghost.className = 'flying-fruit-ghost';
         ghost.style.left = `${srcRect.left}px`;
         ghost.style.top = `${srcRect.top}px`;
         ghost.style.width = `${srcRect.width}px`;
         ghost.style.height = `${srcRect.height}px`;
-        ghost.innerHTML = fruit.svg;
+        ghost.innerHTML = getFruitSvg(fruit);
         document.body.appendChild(ghost);
 
         el.fruitSvgSlot.style.visibility = 'hidden';
@@ -2073,6 +2289,7 @@
 
         setTimeout(() => {
           ghost.remove();
+          if (state.roundToken !== token || state.isModalOpen || state.phase === 'SLEEP') return;
           el.targetBasket.style.transform = 'scale(1.18)';
           setTimeout(() => { el.targetBasket.style.transform = 'scale(1)'; }, 180);
           onDone();
@@ -2081,8 +2298,9 @@
 
       function celebrateAndPackFruit() {
         const fruit = state.currentFruit;
-        if (!fruit || state.phase === 'SLEEP') return;
+        if (!fruit || state.phase === 'SLEEP' || state.isModalOpen) return;
 
+        const myToken = ++state.roundToken;
         AudioEngine.playCelebrate();
         setLlamaExpression('joy');
         hopLlama('⭐');
@@ -2097,48 +2315,118 @@
           'confetti'
         );
 
-        const sylText = fruit.syllables.length === 1 ? '1 sílaba' : `${fruit.syllables.length} sílabas`;
-        speak(`¡Muy bien! ${fruit.spoken} tiene ${sylText}.`, 0.9);
-
         state.basketItems.push(fruit);
         state.totalPacked++;
         renderBasketHud();
         persistState();
 
-        setTimeout(() => {
+        // Sincroniza fin de voz + tiempo mínimo visual para que NUNCA se solape con la siguiente fruta
+        let speechFinished = false;
+        let minVisualFinished = false;
+        let movedToBasket = false;
+
+        const proceedToBasket = () => {
+          if (movedToBasket || !speechFinished || !minVisualFinished) return;
+          if (state.roundToken !== myToken || state.isModalOpen || state.phase === 'SLEEP') return;
+          movedToBasket = true;
           setLlamaExpression('normal');
-          if (state.phase === 'SLEEP') return;
-          animateFruitToBasket(() => {
-            if (state.phase === 'SLEEP') return;
-            if (state.basketItems.length >= BASKET_SIZE) {
-              showBasketParty();
-            } else {
-              startNewRound();
-            }
+
+          animateFruitToBasket(myToken, () => {
+            if (state.roundToken !== myToken || state.isModalOpen || state.phase === 'SLEEP') return;
+            // Breve respiro de silencio antes de anunciar la siguiente fruta o la fiesta
+            setTimeout(() => {
+              if (state.roundToken !== myToken || state.isModalOpen || state.phase === 'SLEEP') return;
+              if (state.basketItems.length >= BASKET_SIZE) {
+                showBasketParty();
+              } else {
+                startNewRound();
+              }
+            }, 320);
           });
+        };
+
+        const sylText = fruit.syllables.length === 1 ? '1 sílaba' : `${fruit.syllables.length} sílabas`;
+        speakAsync(`¡Muy bien! ${fruit.spoken} tiene ${sylText}.`, {
+          rate: 0.9,
+          onDone: () => {
+            speechFinished = true;
+            proceedToBasket();
+          }
+        });
+
+        setTimeout(() => {
+          minVisualFinished = true;
+          proceedToBasket();
         }, 1050);
       }
 
       function showBasketParty() {
         state.phase = 'PARTY';
         el.partyFruitsGrid.innerHTML = state.basketItems
-          .map(f => `<div class="w-16 h-16 drop-shadow">${f.svg}</div>`)
+          .map(f => `<div class="w-16 h-16 drop-shadow">${getFruitSvg(f)}</div>`)
           .join('');
         el.overlayParty.classList.remove('hidden');
         spawnBurst(fxWidth / 2, fxHeight * 0.35, 50, 'confetti');
-        speak('¡Hurra! Llenaste la canasta.', 0.9);
+        speakAsync('¡Hurra! Llenaste la canasta.', {
+          rate: 0.9,
+          maxDurationMs: 3600
+        });
       }
 
       /* -----------------------------------------------------------------
-         12. PUERTA PARENTAL Y PANEL DE CONFIGURACIÓN
+         12. PUERTA PARENTAL Y PANEL DE CONFIGURACIÓN (PAUSA REAL DEL JUEGO)
          ----------------------------------------------------------------- */
       const WORD_NUMS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
 
-      function openParentalGate(purpose = 'settings') {
-        state.gatePurpose = purpose;
+      function clearGateRetryTimer() {
+        if (state.gateRetryTimerId) {
+          clearTimeout(state.gateRetryTimerId);
+          state.gateRetryTimerId = null;
+        }
+      }
+
+      function pauseGameForModal() {
+        if (!state.isModalOpen) {
+          if (state.phase === 'CELEBRATING') {
+            state.resumeAction = state.basketItems.length >= BASKET_SIZE ? 'party' : 'newRound';
+          } else if (state.phase === 'OPENING') {
+            state.resumeAction = 'opening';
+          } else if (state.phase === 'DEMO' || state.phase === 'PLAYING' || state.phase === 'RETRYING') {
+            state.resumeAction = 'replayDemo';
+          } else {
+            state.resumeAction = null;
+          }
+        }
         state.isModalOpen = true;
+        state.roundToken++;
         clearIdleHint();
+        clearFlyingGhosts();
         cancelSpeech();
+        el.btnCajon.classList.remove('cajon-ready');
+      }
+
+      function resumeGameFromModal() {
+        clearGateRetryTimer();
+        state.isModalOpen = false;
+        const action = state.resumeAction;
+        state.resumeAction = null;
+        updateTimerDisplay();
+
+        if (state.phase === 'SLEEP' || state.phase === 'SPLASH' || state.phase === 'PARTY') return;
+
+        if (action === 'party') {
+          showBasketParty();
+        } else if (action === 'newRound' || action === 'opening') {
+          startNewRound();
+        } else if (action === 'replayDemo' && state.currentFruit) {
+          runSyllableDemo(true);
+        }
+      }
+
+      function openParentalGate(purpose = 'settings') {
+        clearGateRetryTimer();
+        state.gatePurpose = purpose;
+        pauseGameForModal();
 
         const a = 2 + Math.floor(Math.random() * 5); // 2..6
         const b = 1 + Math.floor(Math.random() * 4); // 1..4
@@ -2158,10 +2446,11 @@
         choices.forEach(val => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'bg-white hover:bg-[#FFF0CC] border-3 border-[#D9A760] text-[#4A2810] text-3xl font-bold rounded-2xl py-3 shadow-md active:scale-95 transition-transform';
+          btn.className = 'bg-white hover:bg-[#FFF0CC] border-[3px] border-[#D9A760] text-[#4A2810] text-3xl font-bold rounded-2xl py-3 shadow-md active:scale-95 transition-transform';
           btn.textContent = String(val);
           btn.addEventListener('click', () => {
             if (val === state.gateAnswer) {
+              clearGateRetryTimer();
               el.modalGate.classList.add('hidden');
               if (state.gatePurpose === 'unlock') {
                 unlockFromSleep();
@@ -2170,7 +2459,12 @@
               }
             } else {
               el.gateFeedback.textContent = 'Intenta con otra suma.';
-              setTimeout(() => openParentalGate(state.gatePurpose), 650);
+              clearGateRetryTimer();
+              state.gateRetryTimerId = setTimeout(() => {
+                if (!el.modalGate.classList.contains('hidden')) {
+                  openParentalGate(state.gatePurpose);
+                }
+              }, 650);
             }
           });
           el.gateOptions.appendChild(btn);
@@ -2180,9 +2474,9 @@
       }
 
       function closeParentalGate() {
+        clearGateRetryTimer();
         el.modalGate.classList.add('hidden');
-        state.isModalOpen = false;
-        scheduleIdleHint();
+        resumeGameFromModal();
       }
 
       function syncSettingsUI() {
@@ -2218,21 +2512,18 @@
 
       function closeSettingsModal() {
         el.modalSettings.classList.add('hidden');
-        state.isModalOpen = false;
         persistState();
-        updateTimerDisplay();
-        if (state.phase === 'PLAYING' || state.phase === 'DEMO') {
-          renderSyllableVisuals();
-          scheduleIdleHint();
-        }
+        resumeGameFromModal();
       }
 
       function unlockFromSleep() {
+        clearGateRetryTimer();
         el.overlaySleep.classList.add('hidden');
         el.overlayParty.classList.add('hidden');
         state.remainingSec = (state.settings.limitMinutes || 15) * 60;
         state.sleepWarned = false;
         state.isModalOpen = false;
+        state.resumeAction = null;
         state.activePointerId = null;
         state.phase = 'DEMO';
         if (state.basketItems.length >= BASKET_SIZE) {
@@ -2246,21 +2537,42 @@
       }
 
       /* -----------------------------------------------------------------
-         13. EVENTOS (POINTER EVENTS PARA MÁXIMA COMPATIBILIDAD TÁCTIL)
+         13. EVENTOS (POINTER EVENTS, TECLADO Y VISIBILIDAD EN MÓVIL)
          ----------------------------------------------------------------- */
       function bindEvents() {
-        // Inicio desde la pantalla de bienvenida (desbloquea audio en iOS/Android)
+        // Inicio: desbloquea audio Y voz de forma síncrona dentro del gesto del usuario
         el.btnStart.addEventListener('click', () => {
           AudioEngine.unlock();
           pickSpanishVoice();
-          AudioEngine.playBeat(2, false);
+          AudioEngine.playBeat(2, true);
           el.overlaySplash.classList.add('hidden');
 
           if (state.settings.limitMinutes > 0 && state.remainingSec <= 0) {
             enterSleepScreen();
             return;
           }
-          startNewRound();
+
+          const myToken = ++state.roundToken;
+          state.phase = 'OPENING';
+          setLlamaExpression('joy');
+          hopLlama('👋');
+
+          // Desbloquea speechSynthesis en iOS Safari / Chrome Android dentro del click
+          // y espera a que termine "¡A jugar!" antes de presentar la 1ra fruta.
+          speakAsync('¡A jugar!', {
+            rate: 0.95,
+            immediate: true,
+            startTimeoutMs: 700,
+            maxDurationMs: 1800,
+            onDone: () => {
+              setTimeout(() => {
+                if (state.roundToken === myToken && !state.isModalOpen && state.phase === 'OPENING') {
+                  setLlamaExpression('normal');
+                  startNewRound();
+                }
+              }, 240);
+            }
+          });
         });
 
         // Cajón peruano: respuesta inmediata en pointerdown + bloqueo de segundo dedo
@@ -2270,6 +2582,14 @@
           state.activePointerId = e.pointerId;
           handleDrumTap(e);
         });
+        // Soporte de teclado (Enter / Espacio) en escritorio
+        el.btnCajon.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleDrumTap(null);
+          }
+        });
+
         const releasePointer = (e) => {
           if (state.activePointerId === e.pointerId) state.activePointerId = null;
         };
@@ -2300,6 +2620,7 @@
         el.btnNextBasket.addEventListener('click', () => {
           if (state.phase !== 'PARTY') return;
           AudioEngine.unlock();
+          cancelSpeech();
           el.overlayParty.classList.add('hidden');
           state.basketItems = [];
           state.activePointerId = null;
@@ -2359,9 +2680,19 @@
         });
 
         el.btnTestSleep.addEventListener('click', () => {
+          clearGateRetryTimer();
           el.modalSettings.classList.add('hidden');
           state.isModalOpen = false;
+          state.resumeAction = null;
           enterSleepScreen();
+        });
+
+        // Pausa voz si el usuario minimiza la pestaña o bloquea el celular
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            state.activePointerId = null;
+            cancelSpeech();
+          }
         });
 
         // Previene menú contextual por pulsación larga en móviles
@@ -2377,12 +2708,17 @@
       function initApp() {
         loadSavedState();
 
-        // Clona el Casero Llama y dos frutas simpáticas en la portada
-        el.splashLlamaSlot.innerHTML = document.getElementById('llama-svg').outerHTML;
+        // Clona el Casero Llama en la portada limpiando sus IDs internos para evitar duplicados en el DOM
+        const llamaClone = document.getElementById('llama-svg').cloneNode(true);
+        llamaClone.removeAttribute('id');
+        llamaClone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+        el.splashLlamaSlot.innerHTML = '';
+        el.splashLlamaSlot.appendChild(llamaClone);
+
         const lucuma = MARKET_ITEMS.find(x => x.id === 'lucuma');
         const sandia = MARKET_ITEMS.find(x => x.id === 'sandia');
-        el.splashFruitLeft.innerHTML = lucuma ? lucuma.svg : '';
-        el.splashFruitRight.innerHTML = sandia ? sandia.svg : '';
+        el.splashFruitLeft.innerHTML = getFruitSvg(lucuma);
+        el.splashFruitRight.innerHTML = getFruitSvg(sandia);
 
         renderBasketHud();
         updateTimerDisplay();
@@ -2390,7 +2726,6 @@
         resizeFxCanvas();
         startBlinkCycle();
         startSessionTicker();
-        requestAnimationFrame(animateLoop);
       }
 
       if (document.readyState === 'complete') {
